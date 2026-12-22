@@ -1,0 +1,9 @@
+{
+  "stateDir": ".claude/orbit-state",
+  "implementation": ["packages/components/*/src/{Name}", "packages/core/src/components/{Name}"],
+  "packageManifest": ["packages/components/*/package.json"],
+  "docs": ["packages/docs/src/pages/components/{Name}"],
+  "tokenSources": ["packages/style/src"],
+  "mixinSources": ["packages/style/src/mixins"],
+  "ignore": ["__snapshots__", "CHANGELOG.md", ".DS_Store"]
+}

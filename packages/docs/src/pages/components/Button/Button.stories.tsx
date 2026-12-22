@@ -27,7 +27,6 @@ export const Overview: Story = {
   render: buttonTemplate.bind({}),
   args: {
     id: "overview-button",
-    "aria-label": "Button",
     children: "Button"
   },
   parameters: {
@@ -42,13 +41,11 @@ export const Overview: Story = {
 export const ButtonKinds: Story = {
   render: () => (
     <>
-      <Button id="button-kinds-primary" aria-label="Primary button">
-        Primary
-      </Button>
-      <Button id="button-kinds-secondary" aria-label="Secondary button" kind="secondary">
+      <Button id="button-kinds-primary">Primary</Button>
+      <Button id="button-kinds-secondary" kind="secondary">
         Secondary
       </Button>
-      <Button id="button-kinds-tertiary" aria-label="Tertiary button" kind="tertiary">
+      <Button id="button-kinds-tertiary" kind="tertiary">
         Tertiary
       </Button>
     </>
@@ -59,13 +56,13 @@ export const ButtonKinds: Story = {
 export const Sizes: Story = {
   render: () => (
     <>
-      <Button id="sizes-large" aria-label="Large button" size="large">
+      <Button id="sizes-large" size="large">
         Large
       </Button>
-      <Button id="sizes-medium" aria-label="Medium button" size="medium">
+      <Button id="sizes-medium" size="medium">
         Medium
       </Button>
-      <Button id="sizes-small" aria-label="Small button" size="small">
+      <Button id="sizes-small" size="small">
         Small
       </Button>
       <Button id="sizes-xs" size="xs">
@@ -81,13 +78,13 @@ export const Sizes: Story = {
 export const Disabled: Story = {
   render: () => (
     <>
-      <Button id="disabled-primary" aria-label="Primary button disabled" disabled>
+      <Button id="disabled-primary" disabled>
         Primary
       </Button>
-      <Button id="disabled-secondary" aria-label="Secondary button disabled" kind="secondary" disabled>
+      <Button id="disabled-secondary" kind="secondary" disabled>
         Secondary
       </Button>
-      <Button id="disabled-tertiary" aria-label="Tertiary button disabled" kind="tertiary" disabled>
+      <Button id="disabled-tertiary" kind="tertiary" disabled>
         Tertiary
       </Button>
     </>
@@ -97,10 +94,8 @@ export const Disabled: Story = {
 export const States: Story = {
   render: () => (
     <>
-      <Button id="state-regular" aria-label="Regular button">
-        Regular
-      </Button>
-      <Button id="state-active" aria-label="Active button" active>
+      <Button id="state-regular">Regular</Button>
+      <Button id="state-active" active>
         Active
       </Button>
     </>
@@ -110,10 +105,10 @@ export const States: Story = {
 export const PositiveAndNegative: Story = {
   render: () => (
     <>
-      <Button id="color-positive" aria-label="Positive button" color="positive">
+      <Button id="color-positive" color="positive">
         Positive
       </Button>
-      <Button id="color-negative" aria-label="Negative button" color="negative">
+      <Button id="color-negative" color="negative">
         Negative
       </Button>
     </>
@@ -141,10 +136,10 @@ export const BrandColor: Story = {
 export const Icons: Story = {
   render: () => (
     <>
-      <Button id="icons-right" rightIcon={Calendar} aria-label="Open calendar on the right icon button">
+      <Button id="icons-right" rightIcon={Calendar}>
         Right icon
       </Button>
-      <Button id="icons-left" leftIcon={Calendar} aria-label="Open calendar on the left icon button">
+      <Button id="icons-left" leftIcon={Calendar}>
         Left icon
       </Button>
     </>
@@ -165,7 +160,7 @@ export const LoadingState: Story = {
       setLoading(true);
     }, [setLoading]);
     return (
-      <Button id="loading-state-button" aria-label="Start loading" loading={loading} onClick={onClick}>
+      <Button id="loading-state-button" loading={loading} onClick={onClick}>
         Click here for loading
       </Button>
     );
@@ -180,14 +175,7 @@ export const SuccessState: Story = {
       setSuccess(true);
     }, [setSuccess]);
     return (
-      <Button
-        id="success-state-button"
-        aria-label="Trigger success"
-        success={success}
-        onClick={onClick}
-        successIcon={Check}
-        successText="Success"
-      >
+      <Button id="success-state-button" success={success} onClick={onClick} successIcon={Check} successText="Success">
         Click here for success
       </Button>
     );
@@ -208,19 +196,13 @@ export const OnColorStates: Story = {
       <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
         <Text type="text1">Regular</Text>
         <div style={{ backgroundColor: "var(--sb-primary-color)", padding: "16px" }}>
-          <Button id="on-color-primary" aria-label="Primary on color" color="on-primary-color" marginRight>
+          <Button id="on-color-primary" color="on-primary-color" marginRight>
             Primary on color
           </Button>
-          <Button
-            id="on-color-secondary"
-            aria-label="Secondary on color"
-            color="on-primary-color"
-            kind="secondary"
-            marginRight
-          >
+          <Button id="on-color-secondary" color="on-primary-color" kind="secondary" marginRight>
             Secondary on color
           </Button>
-          <Button id="on-color-tertiary" aria-label="Tertiary on color" color="on-primary-color" kind="tertiary">
+          <Button id="on-color-tertiary" color="on-primary-color" kind="tertiary">
             Tertiary on color
           </Button>
         </div>
@@ -229,32 +211,13 @@ export const OnColorStates: Story = {
           Disabled
         </Text>
         <div style={{ backgroundColor: "var(--sb-primary-color)", padding: "16px" }}>
-          <Button
-            id="on-color-primary-disabled"
-            aria-label="Primary on color disabled"
-            color="on-primary-color"
-            disabled
-            marginRight
-          >
+          <Button id="on-color-primary-disabled" color="on-primary-color" disabled marginRight>
             Primary on color
           </Button>
-          <Button
-            id="on-color-secondary-disabled"
-            aria-label="Secondary on color disabled"
-            color="on-primary-color"
-            disabled
-            marginRight
-            kind="secondary"
-          >
+          <Button id="on-color-secondary-disabled" color="on-primary-color" disabled marginRight kind="secondary">
             Secondary on color
           </Button>
-          <Button
-            id="on-color-tertiary-disabled"
-            aria-label="Tertiary on color disabled"
-            color="on-primary-color"
-            disabled
-            kind="tertiary"
-          >
+          <Button id="on-color-tertiary-disabled" color="on-primary-color" disabled kind="tertiary">
             Tertiary on color
           </Button>
         </div>

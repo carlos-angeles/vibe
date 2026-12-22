@@ -51,7 +51,8 @@ import { Button } from "@vibe/core";
 <UsageGuidelines
   guidelines={[
     <>
-      Using an <code>id</code> is recommended for all instances to ensure proper label association.
+      <code>id</code> sets the button's HTML id so other elements can reference it. It does not give the button an
+      accessible name.
     </>,
     <>
       Always provide descriptive text content for buttons, or use <code>aria-label</code> prop when buttons contain only
