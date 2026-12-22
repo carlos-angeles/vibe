@@ -1,11 +1,16 @@
 ---
 name: orbit-document
-description: Generates or improves design-system documentation for a component (Storybook MDX and stories), grounded in the Figma library, implementation, tests, tokens and existing docs. Use when someone asks to document, write docs for, or fill gaps in the documentation of a component, for example "Document the Button component" or "write the docs for Tooltip". The requester does not need to supply paths, Figma links or commands.
+description: Documents design-system components (Storybook MDX and stories), checks them for changes and keeps their docs up to date, grounded in the Figma library, implementation, tests, tokens and existing docs. Use to document or fill gaps in a component's docs ("Document the Button component"), to update or fix them ("Update the Button documentation", "Fix the accessibility issues", or "Fix it" after findings were reported), and for change or freshness questions ("Has anything changed with Button?", "Is the Button documentation up to date?", "What changed in Figma?"). The requester does not need to supply paths, Figma links or commands.
 ---
 
-# Orbit: document a component
+# Orbit: document a component, check it for changes, maintain it
 
-Workflow only. Rules live in one place each:
+Three kinds of request:
+- **Change or freshness questions** (what changed, is it up to date): follow [references/changes.md](references/changes.md), not the workflow below. It is read-only.
+- **Update or fix requests** for existing documentation, including follow-ups such as "fix it": follow [references/maintenance.md](references/maintenance.md).
+- **Documentation requests** (document it, fill the gaps, no page yet): follow the workflow below.
+
+Rules live in one place each:
 - Content, authority and editorial rules: [references/standard.md](references/standard.md)
 - Vibe paths, Figma file layout, Storybook blocks, validation: [references/vibe.md](references/vibe.md)
 
@@ -16,7 +21,7 @@ The requester is usually a designer. They name a component; you do the rest. Nev
 - **May change:** the requested component's documentation (MDX) and its stories.
 - **Must not change:** component implementation, source JSDoc, design tokens, Figma (all Figma calls are read-only), unrelated docs, shared infrastructure (blocks, description map, Storybook config, other skills, Cursor rules).
 - **Never** commit, push, publish, merge or open a pull request. Never revert, restore, stash or discard working-tree changes (no `git checkout`, `restore`, `stash` or `reset` on documentation or stories); edit in place.
-- Do not do change detection, maintenance sweeps, impact analysis or visual generation. This skill documents one component per request.
+- Do not do maintenance sweeps across components or visual generation. Handle one component per request.
 
 ## Workflow
 
@@ -33,7 +38,7 @@ The requester is usually a designer. They name a component; you do the rest. Nev
    - Existing page with gaps or demonstrably wrong content: make targeted edits only (standard.md, "Existing documentation").
    - No documentation yet (including a public component that has never been documented): write new documentation in the designer-first order, mapped to MDX in vibe.md.
 6. **Write.** Edit MDX and, only if a supported capability has no demonstrating example, a story. Reuse existing blocks, decorators and stories. Do not hand-write what the generated props table already shows, and do not enumerate every option: document what helps someone decide or implement.
-7. **Validate** proportionately (vibe.md, "Validation"). Review your own diff against the page as you found it at the start: every removed or reworded line of approved guidance needs a reason that standard.md allows. Separate what a command or check confirmed from what you observed. If a check could not run, say it was not verified.
+7. **Validate** proportionately (vibe.md, "Validation"). Review your own diff against the page as you found it at the start: every removed or reworded line of approved guidance needs a reason that standard.md allows. Separate what a command or check confirmed from what you observed. If a check could not run, say it was not verified. If you edited a component that has a change-detection record, finish with "Settle" in maintenance.md.
 8. **Respond** as below.
 
 ## Response to the requester
