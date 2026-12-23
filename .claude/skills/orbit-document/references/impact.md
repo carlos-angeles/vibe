@@ -6,7 +6,9 @@ Reusable across design systems. Answers "What would happen if I changed the prim
 
 Not covered as a what-if: removing a whole property or component, and renaming. Say so briefly, and answer the part that is covered, if there is one.
 
-The script measures; you judge meaning and write the answer. Run from the repository root; `<impact>` is `node .claude/skills/orbit-document/scripts/orbit-impact.mjs`.
+The script measures; you judge meaning and write the answer. Run from the repository root; `<impact>` is `node .claude/skills/orbit-document/scripts/orbit-impact.mjs`. Resolve the name first (vibe.md). `usage` and `variant` need one component, so for a group such as Tabs name the part. An error is not "no impact".
+
+**What is already known.** `find` returns earlier findings and decisions as `known`; read them before measuring. For a token, also run `find` for the few components you will name. Use one when it bears on the answer ("Figma already uses a different red here, which is still undecided"), and leave the rest out. A problem that is already recorded is existing, not caused by the proposal. If the proposal goes against an intentional decision, say so once. Mention something new you come across only if it bears on the answer, and do not record it; if this conversation later turns to checking or documenting the component, record it then.
 
 ## Workflow: a color or token change
 
@@ -73,8 +75,8 @@ Reached from changes.md, after the check. Same measurements and judgment as abov
    |---|---|
    | **New problem** | It held before and fails now (`new-issue`, new breakage, a finding this change caused) |
    | **Made worse** | It already failed and is now worse. Never call it new |
-   | **Existing** | It was already there and this change did not touch it. Leave it out, or one line if it bears on the decision |
-   | **Improved or resolved** | `fixes-existing-issue`, `now matches code`, or an open discrepancy the change disproves. Say so |
+   | **Existing** | It was already there, or already in the record, and this change did not touch it. Leave it out, or one line if it bears on the decision |
+   | **Improved or resolved** | `fixes-existing-issue`, `now matches code`, or an open discrepancy the change disproves. Say so. Matching is not better in itself: call it "now consistent" unless the old value was wrong |
 
    Then confirmed or possible, by the table below. A Figma change is confirmed *in the design*; for the product it is only what would happen once built. Say which.
 4. **Respect decisions already made.** Do not raise a closed discrepancy again unless its facts changed, and do not argue with a change noted as intentional; mention a new measured problem once.

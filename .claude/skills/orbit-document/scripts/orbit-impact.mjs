@@ -13,6 +13,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { componentIndex, explain } from "./components.mjs";
 
 const [command, ...rest] = process.argv.slice(2);
 const args = {};
@@ -21,7 +22,7 @@ const fail = message => { console.error(message); process.exit(1); };
 
 process.chdir(execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim());
 const here = path.dirname(fileURLToPath(import.meta.url));
-const config = JSON.parse(fs.readFileSync(args.config || path.join(here, "../references/vibe.config.json"), "utf8")).impact;
+const settings = JSON.parse(fs.readFileSync(args.config || path.join(here, "../references/vibe.config.json"), "utf8")), config = settings.impact;
 const load = name => {
   try { return createRequire(path.resolve(config.toolsFrom))(name); } catch { return fail(`${name} is not installed; run the repository's install step first`); }
 };
@@ -693,7 +694,9 @@ function runChanged() {
   return { openChanges: changes.length, measured: tidy(out) };
 }
 function runStyles() {
-  const files = sources.filter(f => f.endsWith(".scss") && path.basename(f).split(".")[0] === args.component);
+  const styles = sources.filter(f => f.endsWith(".scss")), within = dirs => styles.filter(f => dirs.some(d => f.startsWith(`${posix(d)}/`)));
+  // Its own stylesheet, else those next to it, else those of the component it belongs to.
+  const files = [styles.filter(f => path.basename(f).split(".")[0] === args.component), found.file ? within([path.dirname(found.file)]) : [], within(found.implementation)].find(l => l.length) || [];
   if (!files.length) fail(`no stylesheet named ${args.component}`);
   const colorful = /color|background|border|outline|shadow|fill|stroke|opacity|filter/;
   return { files, declarations: files.flatMap(rulesOf).filter(r => args.all || colorful.test(r.prop)).map(r => ({ ...r, selectors: r.selectors.filter(s => !args.match || s.includes(args.match)) })).filter(r => r.selectors.length).map(r => `${r.selectors.join(", ")} { ${r.prop}: ${r.value} }`) };
@@ -702,6 +705,13 @@ function runStyles() {
 const run = { styles: runStyles, contrast: runContrast, token: runToken, usage: runUsage, variant: runVariant, changed: runChanged }[command] || fail("commands: styles, contrast, token, usage, variant, changed");
 if (command === "token" && !args.token) fail("--token <name> is required");
 if (["styles", "usage", "variant", "changed"].includes(command) && !args.component) fail("--component <Name> is required");
+let found;
+if (args.component) {
+  found = componentIndex(settings).resolve(args.component, { exact: true });
+  if (found.problem) fail(explain(found));
+  if (["usage", "variant"].includes(command) && !found.component) fail(`${found.unit} is a group of components, not one. Name the one you mean: ${found.members.join(", ") || "none is exported"}`);
+  args.component = found.component || found.unit;
+}
 if (command === "variant" && (!args.prop || !args.value)) fail("--prop <prop> and --value <value> are required");
 const result = run();
 console.log(JSON.stringify({ ...result, ...(problems.length ? { notScanned: problems } : {}) }, null, 1));
