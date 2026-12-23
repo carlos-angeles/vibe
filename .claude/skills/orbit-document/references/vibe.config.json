@@ -6,6 +6,15 @@
   "tokenSources": ["packages/style/src"],
   "mixinSources": ["packages/style/src/mixins"],
   "ignore": ["__snapshots__", "CHANGELOG.md", ".DS_Store"],
+  "storybook": {
+    "url": "http://localhost:7008",
+    "root": "packages/docs",
+    "views": [
+      { "name": "Light, wide", "globals": "theme:Light", "width": 1280 },
+      { "name": "Dark, wide", "globals": "theme:Dark", "width": 1280 },
+      { "name": "Light, narrow", "globals": "theme:Light", "width": 700 }
+    ]
+  },
   "impact": {
     "toolsFrom": "packages/style/package.json",
     "styleEntry": "packages/style/src/index.scss",

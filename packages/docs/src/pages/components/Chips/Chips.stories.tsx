@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import { chunk as _chunk } from "es-toolkit";
 import { Chips, Text, Avatar, DialogContentContainer, Flex, Search, ColorUtils } from "@vibe/core";
 import { createStoryMetaSettingsDecorator } from "../../../utils/createStoryMetaSettingsDecorator";
@@ -310,52 +310,68 @@ export const ColorfulChipsForDifferentContent = {
 };
 
 export const ChipsInAPersonPickerComboBox = {
-  render: () => (
-    <Flex>
-      <DialogContentContainer>
-        <Flex direction="column" align="start" gap="medium" style={{ padding: "var(--space-8)" }}>
-          <Search placeholder="Search names, positions, or a team" />
-          <Flex align="center" justify="center">
-            <Chips label="Julia Martinez" leftAvatar={person1} />
-            <Chips label="Juan Rodriguez" leftAvatar={person3} />
+  render: () => {
+    const [selectedPeople, setSelectedPeople] = useState([
+      { id: "julia-martinez", name: "Julia Martinez", avatar: person1 },
+      { id: "juan-rodriguez", name: "Juan Rodriguez", avatar: person3 }
+    ]);
+    const removePerson = (id: string) => setSelectedPeople(people => people.filter(person => person.id !== id));
+
+    return (
+      <Flex>
+        <DialogContentContainer>
+          <Flex direction="column" align="start" gap="medium" style={{ padding: "var(--space-8)" }}>
+            <Search placeholder="Search names, positions, or a team" />
+            <Flex align="center" justify="center">
+              {selectedPeople.map(({ id, name, avatar }) => (
+                <Chips
+                  key={id}
+                  id={id}
+                  label={name}
+                  leftAvatar={avatar}
+                  closeButtonAriaLabel={`Remove ${name}`}
+                  onDelete={removePerson}
+                />
+              ))}
+            </Flex>
+            <Text style={{ paddingInlineStart: "var(--space-4)", marginTop: "var(--space-4)" }}>
+              Suggested people
+            </Text>
+            <Flex direction="column" align="start" gap="medium">
+              <Flex align="center" justify="center" key="cont-1" gap="small">
+                <Avatar size="small" src={person1} type="img" />
+                <Flex gap="xs">
+                  <Text>May Kishon </Text>
+                  <Text color="secondary">(UX/UI Product Designer)</Text>
+                </Flex>
+              </Flex>
+              <Flex align="center" justify="center" key="cont-2" gap="small">
+                <Avatar size="small" backgroundColor="dark_purple" text="LC" type="text" />
+                <Flex gap="xs">
+                  <Text>Liron Cohen</Text>
+                  <Text color="secondary">(Customer Experience)</Text>
+                </Flex>
+              </Flex>
+              <Flex align="center" justify="center" key="cont-3" gap="small">
+                <Avatar size="small" text="AL" type="text" />
+                <Flex gap="xs">
+                  <Text>Amanda Lawrence</Text>
+                  <Text color="secondary">(Customer Experience Designer)</Text>
+                </Flex>
+              </Flex>
+              <Flex align="center" justify="center" key="cont-4" gap="small">
+                <Avatar size="small" text="DY" type="text" backgroundColor="peach" />
+                <Flex gap="xs">
+                  <Text>Dor Yehuda</Text>
+                  <Text color="secondary">(Customer Experience Designer)</Text>
+                </Flex>
+              </Flex>
+            </Flex>
           </Flex>
-          <Text style={{ paddingInlineStart: "var(--space-4)", marginTop: "var(--space-4)" }}>
-            Suggested people
-          </Text>
-          <Flex direction="column" align="start" gap="medium">
-            <Flex align="center" justify="center" key="cont-1" gap="small">
-              <Avatar size="small" src={person1} type="img" />
-              <Flex gap="xs">
-                <Text>May Kishon </Text>
-                <Text color="secondary">(UX/UI Product Designer)</Text>
-              </Flex>
-            </Flex>
-            <Flex align="center" justify="center" key="cont-2" gap="small">
-              <Avatar size="small" backgroundColor="dark_purple" text="LC" type="text" />
-              <Flex gap="xs">
-                <Text>Liron Cohen</Text>
-                <Text color="secondary">(Customer Experience)</Text>
-              </Flex>
-            </Flex>
-            <Flex align="center" justify="center" key="cont-3" gap="small">
-              <Avatar size="small" text="AL" type="text" />
-              <Flex gap="xs">
-                <Text>Amanda Lawrence</Text>
-                <Text color="secondary">(Customer Experience Designer)</Text>
-              </Flex>
-            </Flex>
-            <Flex align="center" justify="center" key="cont-4" gap="small">
-              <Avatar size="small" text="DY" type="text" backgroundColor="peach" />
-              <Flex gap="xs">
-                <Text>Dor Yehuda</Text>
-                <Text color="secondary">(Customer Experience Designer)</Text>
-              </Flex>
-            </Flex>
-          </Flex>
-        </Flex>
-      </DialogContentContainer>
-    </Flex>
-  ),
+        </DialogContentContainer>
+      </Flex>
+    );
+  },
   parameters: {
     docs: {
       liveEdit: {

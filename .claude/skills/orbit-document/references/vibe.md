@@ -77,9 +77,25 @@ Settings are under `impact` in `vibe.config.json`: theme classes, page surfaces,
 - **Figma and code names:** the Figma library's Light, Dark and Black modes match the themes of the same name; it has no Rebrand or Hacker mode, so Figma changes are measured in those three only. Variable names equal token names without `--`. Figma's "Color" and "Kind" options map to Button's `color` and `kind`, except Brand (see above).
 - **Input labels** come from the internal `FieldLabel` (TextField, NumberField, Dropdown). TextArea has its own label style. Labels have no background of their own.
 
+## Anatomy diagrams
+
+What to include and how to word it is in standard.md, "Anatomy". Use the shared block `packages/docs/src/layout/anatomy/Anatomy.tsx`; read its `AnatomyPart` type for the options. Button and TextField are the approved examples of the pattern, not a list of parts to copy.
+
+- **Evidence in Figma:** the property definitions (booleans and instance swaps usually mean optional parts), and the layer tree of the default variant: names, types and visibility only. Look at a second variant only if a part is missing from the default.
+- **Where:** `<Name>Anatomy` in the page's `<Name>.stories.helpers.tsx`, shown under `## Anatomy`, directly after `## Usage` (or where Usage would be). Not in a `Canvas`, whose frame stays white in Dark. The page needs at least one story, or the toolbar theme does not reach the diagram. Give the example its own `id`.
+- **Finding each part**, in order of preference:
+  1. `data-part` on something you pass in: a child, or an icon given as a small wrapper component.
+  2. `selector` with the component's `data-vibe` root, a semantic element (`label`, `input`) or a role or accessible name.
+  3. `selector` with a `data-testid` the component sets itself.
+
+  Never use generated class names or position (`:nth-child`), and never change the component to make a part findable. If a part cannot be reached, leave it out and say so.
+- **Order:** the whole component first if it is a part, then the row above from left to right, then the row below. Use `side: "bottom"` for parts in the lower half and for the whole component, so lines do not cross other parts.
+- **Width:** wrap a component that fills its container in a `div` with a fixed typical width that fits a narrow page.
+- **What the block cannot show:** parts rendered outside it (dialogs, menus and tooltips that open in a portal) or only after interaction, and long vertical stacks where lines would cross. If the component's own props cannot show them in place, leave out the diagram and say why. Do not change the block for one component; report the limit.
+
 ## Documentation page structure
 
-Existing pages follow: `<Meta of>` → `# Name` + intro → Overview `Canvas` → Import → `## Props` → `## Usage` → `## Accessibility` → `## Variants` → `## Do's and Don'ts` → `## Use cases and examples` → `## Related components`. **Do not reorder existing pages.**
+Existing pages follow: `<Meta of>` → `# Name` + intro → Overview `Canvas` → Import → `## Props` → `## Usage` → `## Anatomy` (some pages) → `## Accessibility` → `## Variants` → `## Do's and Don'ts` → `## Use cases and examples` → `## Related components`. **Do not reorder existing pages.**
 
 For new pages, map the standard's reading order to MDX:
 
@@ -133,6 +149,7 @@ Run what is proportionate and say which checks actually ran.
 3. **Format:** the Accessibility heading and `guidelines` array are intact.
 4. **Storybook:** if running (`curl -s -o /dev/null -w "%{http_code}" http://localhost:7008/`), fetch `http://localhost:7008/index.json`, confirm the docs entry and story ids exist, then open the docs page in whatever browser tooling is available and confirm it renders without an error overlay. If not running, start it in the background with `yarn workspace @vibe/docs storybook --ci --no-open` using the Node version in `.nvmrc`. If it cannot start, say rendering was not verified. Do not run production builds.
 5. **Interaction:** for every example presented in a live `Canvas` (reused and restored ones included), operate it in the browser with mouse and keyboard and confirm the visible state changes as the text beside it says. Rendering without errors does not show this. If no browser tooling is available, report that interaction was not verified.
-6. **Lint/format:** run the repository's configured formatter or linter on changed files if it covers MDX and stories; otherwise skip and say so.
+6. **Anatomy**, if the page has a diagram and you changed it, or the component's structure changed: run `node .claude/skills/orbit-document/scripts/anatomy-check.mjs --component <Name> --out <temporary folder>`. It measures the diagram in the views set in `vibe.config.json` and reports parts not found or cut off, overlapping markers and lines that cross text. It cannot tell whether a marker is on the *right* element, so compare each part's `pointsAt` with its name and look at the screenshots, one wide and one dark at least. Fix problems with the example's content, `side` or `selector`. If it cannot run, say the diagram was not verified.
+7. **Lint/format:** run the repository's configured formatter or linter on changed files if it covers MDX and stories; otherwise skip and say so.
 
 Storybook link for the requester: `http://localhost:7008/?path=/docs/components-<name-lowercase>--docs`, confirmed against `index.json`.
