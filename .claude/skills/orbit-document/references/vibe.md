@@ -58,6 +58,25 @@ Do not assume a dedicated `<Name>.types.ts`. Props may be declared in a types fi
 4. If no page matches after widening, treat Figma as unavailable for this component: document from implementation, tests and tokens, and say there is no design source.
 5. Return small structures (names, ids, counts). Keep every call read-only.
 
+## Removing a variant (impact analysis)
+
+- **Same names, separate lists.** `IconButton` takes `kind` and `color` from Button but has its own sizes and sets its own dimensions, so removing a Button size does not touch it. `MenuButton`, `Avatar`, `Loader` and others also have their own `xs`.
+- **Hidden use.** ButtonGroup draws its options with tertiary buttons whatever its own `kind`. IconButton is tertiary by default.
+- **Figma and code differ:** Button's `xxs` is not in the Figma library, and Figma lists Brand as a kind where code has it as a color.
+- **Process:** a removed value is a breaking change, released in a major version with an entry in the migration guide (`packages/docs/src/pages/migration-guide/`) and, when the replacement is mechanical, a codemod in `packages/codemod/`. The existing codemods for older versions still output today's values (`upgradeToolsThatProduceIt`), so they would need the new value too. Implementing it belongs to the `vibe-breaking-change` skill; name it only if the requester wants to go ahead.
+
+## Themes and color meaning (impact analysis)
+
+Settings are under `impact` in `vibe.config.json`: theme classes, page surfaces, token pairs to test, source folders, the public entry file and the upgrade tools.
+
+- **Token purposes** are documented in `packages/shared/src/utils/colors-vars-map.ts`. This is the evidence for what a color means in Vibe (for example `--negative-color`: "negative action/state (delete, error...)"). Also check the component's own color variants.
+- **Themes:** Light, Dark and Black, each with an optional Rebrand layer that redefines many tokens. Hacker is a novelty theme and is treated as secondary.
+- **Primary is a family.** In Light, Dark and Black, `--primary-hover-color`, `--primary-selected-color`, `--primary-selected-hover-color` and `--primary-highlighted-color` have their own values and do not follow `--primary-color`. The shared focus ring uses `--primary-hover-color` plus a fixed blue.
+- **Accent:** `--accent-color` (checked, selected and progress states) follows primary in the base themes and brand in Rebrand.
+- **Colors set in code:** Button's `on-primary-color` text takes the parent's background; Loader picks tokens by name. `ThemeProvider` lets products override primary, brand and accent tokens at runtime.
+- **Figma and code names:** the Figma library's Light, Dark and Black modes match the themes of the same name; it has no Rebrand or Hacker mode, so Figma changes are measured in those three only. Variable names equal token names without `--`. Figma's "Color" and "Kind" options map to Button's `color` and `kind`, except Brand (see above).
+- **Input labels** come from the internal `FieldLabel` (TextField, NumberField, Dropdown). TextArea has its own label style. Labels have no background of their own.
+
 ## Documentation page structure
 
 Existing pages follow: `<Meta of>` → `# Name` + intro → Overview `Canvas` → Import → `## Props` → `## Usage` → `## Accessibility` → `## Variants` → `## Do's and Don'ts` → `## Use cases and examples` → `## Related components`. **Do not reorder existing pages.**

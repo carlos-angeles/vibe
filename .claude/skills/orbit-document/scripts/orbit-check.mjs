@@ -3,6 +3,7 @@
 //   check    --component <Name> [--figma <capture.json>]   capture, compare, report
 //   annotate --component <Name> --input <notes.json>        record assessments and discrepancies
 //   diff     --component <Name> --key <key>                reference vs current file
+//   evidence --component <Name>                            before and after of every open change; read-only, for impact analysis
 //   resolve  --component <Name> --keys <k1,k2>|--all        accept addressed changes into the reference
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -312,6 +313,16 @@ else if (command === "annotate") {
   fs.writeFileSync(path.join(tmp, "current"), fs.existsSync(file) ? fs.readFileSync(file) : "");
   try { execFileSync("git", ["diff", "--no-index", "--", "reference", "current"], { cwd: tmp, stdio: "inherit" }); } catch {}
   fs.rmSync(tmp, { recursive: true });
+} else if (command === "evidence") {
+  requireFresh();
+  const after = { ...record.reference }, earlierFiles = {}, unavailable = [];
+  for (const [key, { value }] of Object.entries(record.pending)) {
+    if (value === null) delete after[key]; else after[key] = value;
+    if (!key.startsWith("code/") || !record.reference[key]) continue;
+    const file = key.slice(5), text = textOf(record, file, record.reference[key]);
+    if (text === null) unavailable.push(file); else earlierFiles[file] = text;
+  }
+  console.log(JSON.stringify({ changes: Object.entries(record.pending).map(([key, c]) => ({ key, before: record.reference[key] ?? null, after: c.value, since: c.since })), before: record.reference, after, earlierFiles, unavailable }));
 } else if (command === "resolve") {
   const keys = args.all ? Object.keys(record.pending) : String(args.keys || "").split(",").filter(Boolean);
   if (!keys.length) fail("nothing to resolve: give --keys or --all");
@@ -324,9 +335,9 @@ else if (command === "annotate") {
   }
   save(record);
   console.log(`resolved ${keys.length}; ${Object.keys(record.pending).length} still open`);
-} else fail("commands: check, annotate, diff, resolve");
+} else fail("commands: check, annotate, diff, evidence, resolve");
 
-// Settling findings must rest on what the files say now, not on a check made before an edit.
+// Settling and measuring must rest on what the files say now, not on a check made before an edit.
 function requireFresh() {
   const { facts } = captureLocal();
   const observed = key => (record.pending[key] ? record.pending[key].value : record.reference[key]) ?? null;

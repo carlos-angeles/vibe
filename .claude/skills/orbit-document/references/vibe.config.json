@@ -5,5 +5,50 @@
   "docs": ["packages/docs/src/pages/components/{Name}"],
   "tokenSources": ["packages/style/src"],
   "mixinSources": ["packages/style/src/mixins"],
-  "ignore": ["__snapshots__", "CHANGELOG.md", ".DS_Store"]
+  "ignore": ["__snapshots__", "CHANGELOG.md", ".DS_Store"],
+  "impact": {
+    "toolsFrom": "packages/style/package.json",
+    "styleEntry": "packages/style/src/index.scss",
+    "importAliases": { "~@vibe/style/dist/": "packages/style/src/" },
+    "sources": ["packages/components/*/src", "packages/core/src/components", "packages/base/src"],
+    "docs": ["packages/docs/src/pages"],
+    "packages": ["packages", "packages/components"],
+    "publicEntry": "packages/core/src/components/index.ts",
+    "upgradeTools": ["packages/codemod/transformations"],
+    "tokenLists": ["packages/components/theme-provider/src/ThemeProvider/ThemeProvider.types.ts"],
+    "themes": {
+      "Light": ["light-app-theme"],
+      "Dark": ["dark-app-theme"],
+      "Black": ["black-app-theme"],
+      "Rebrand light": ["light-app-theme", "rebrand-theme"],
+      "Rebrand dark": ["dark-app-theme", "rebrand-theme"],
+      "Rebrand black": ["black-app-theme", "rebrand-theme"],
+      "Hacker": ["hacker_theme-app-theme"]
+    },
+    "secondaryThemes": ["Hacker"],
+    "surfaces": ["--primary-background-color", "--secondary-background-color", "--allgrey-background-color", "--dialog-background-color"],
+    "contrastPairs": [
+      ["--text-color-on-primary", "--primary-color", "text"],
+      ["--text-color-on-primary", "--primary-hover-color", "text"],
+      ["--text-color-on-brand", "--brand-color", "text"],
+      ["--text-color-on-brand", "--brand-hover-color", "text"],
+      ["--text-color-on-accent", "--accent-color", "text"],
+      ["--text-color-on-accent", "--accent-hover-color", "text"],
+      ["--text-color-on-primary", "--positive-color", "text"],
+      ["--text-color-on-primary", "--negative-color", "text"],
+      ["--text-color-on-inverted", "--inverted-color-background", "text"],
+      ["--primary-text-color", "--primary-background-color", "text"],
+      ["--primary-text-color", "--secondary-background-color", "text"],
+      ["--primary-text-color", "--allgrey-background-color", "text"],
+      ["--secondary-text-color", "--primary-background-color", "text"],
+      ["--secondary-text-color", "--secondary-background-color", "text"],
+      ["--secondary-text-color", "--allgrey-background-color", "text"],
+      ["--placeholder-color", "--secondary-background-color", "text"],
+      ["--link-color", "--primary-background-color", "text"],
+      ["--negative-color", "--primary-background-color", "text"],
+      ["--positive-color", "--primary-background-color", "text"],
+      ["--primary-color", "--primary-background-color", "non-text"],
+      ["--accent-color", "--primary-background-color", "non-text"]
+    ]
+  }
 }
