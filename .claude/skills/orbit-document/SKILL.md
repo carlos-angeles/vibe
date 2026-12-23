@@ -1,13 +1,14 @@
 ---
 name: orbit-document
-description: Documents design-system components (Storybook MDX and stories), checks them for changes and keeps their docs up to date, grounded in the Figma library, implementation, tests, tokens and existing docs. Use to document or fill gaps in a component's docs ("Document the Button component"), to update or fix them ("Update the Button documentation", "Fix the accessibility issues", or "Fix it" after findings were reported), and for change or freshness questions ("Has anything changed with Button?", "Is the Button documentation up to date?", "What changed in Figma?"). The requester does not need to supply paths, Figma links or commands.
+description: Documents design-system components (Storybook MDX and stories), checks them for changes and what those changes affect, maintains their docs and predicts the impact of color, token and variant-removal changes, grounded in Figma, code, tests, tokens and docs. Use for what-if questions ("What would happen if I changed the primary button to red?", "What components use the primary color token?", "What would be affected if we removed the XS size?"); for changes already made and freshness ("Has anything changed with Button?", "I've changed the primary button in Figma. What's affected?", "What are the implications of that change?", "What needs updating?", "Is the Button documentation up to date?"); to document a component or fill gaps ("Document the Button component"); and to update or fix docs ("Update the Button documentation", "Fix the accessibility issues", or "Fix it" after findings were reported). The requester does not need to supply paths, Figma links or commands.
 ---
 
-# Orbit: document a component, check it for changes, maintain it
+# Orbit: document a component, check it for changes, maintain it, predict impact
 
-Three kinds of request:
-- **Change or freshness questions** (what changed, is it up to date): follow [references/changes.md](references/changes.md), not the workflow below. It is read-only.
+Four kinds of request:
+- **Change or freshness questions** (what changed, is it up to date, what does a change already made affect, what needs updating): follow [references/changes.md](references/changes.md), not the workflow below. It edits nothing. "What needs updating?" is a question; "Update it" is a request.
 - **Update or fix requests** for existing documentation, including follow-ups such as "fix it": follow [references/maintenance.md](references/maintenance.md).
+- **What-if and impact questions** about a color, a token or removing a variant (what would happen if, what would be affected): follow [references/impact.md](references/impact.md). It changes nothing, including comparison records.
 - **Documentation requests** (document it, fill the gaps, no page yet): follow the workflow below.
 
 Rules live in one place each:

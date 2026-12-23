@@ -12,7 +12,7 @@ A clear instruction to update or fix is the go-ahead. Do not ask for approval of
 
 ## 2. Recheck
 
-Run changes.md steps 1 to 6 now, even if a check just ran. Keep the Figma capture file for step 5. If Figma cannot be read, continue with findings that do not depend on it and say which ones you held back.
+Run changes.md steps 1 to 7 now, even if a check just ran. Keep the Figma capture file for step 5. If Figma cannot be read, continue with findings that do not depend on it and say which ones you held back.
 
 Before editing, note the docs folder as you found it (`git diff HEAD` on it, and the current text of the files you will touch). That is the baseline for step 4.
 
