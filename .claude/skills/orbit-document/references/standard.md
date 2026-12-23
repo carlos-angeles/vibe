@@ -17,7 +17,7 @@ A flexible order. Skip any section that would not add supported information.
 
 1. **Overview and interactive preview**: what the component is and what it is for, in one or two sentences, with the primary interactive example.
 2. **Usage**: when to use it, when not to, and which component to use instead.
-3. **Anatomy**: only for multi-part components, when naming the parts helps.
+3. **Anatomy**: a labelled diagram of the parts, only when it earns its place (see "Anatomy" below).
 4. **Variants and states**: the options and states that help someone decide (for example size, emphasis, state). Show what is supported; add a sentence on when to choose one only where a source supports the distinction. Not every option needs an entry.
 5. **Behaviour and interaction**: keyboard, focus, loading, disabled, error, controlled/uncontrolled, where the component has them.
 6. **Design specifications and tokens**: sizes, spacing, radius and token names with values, only where sourced.
@@ -28,6 +28,43 @@ A flexible order. Skip any section that would not add supported information.
 11. **Implementation and import**.
 12. **Properties and API**: generated, never hand-written.
 13. **Related components**: only real, resolvable ones.
+
+## Anatomy
+
+A diagram of the real component with numbered parts and a short description of each. It gives designers and engineers shared names for the parts.
+
+**Include it when** the component has several distinct parts and at least one of these holds: some parts are optional, the page's guidance refers to parts by name, or the names are not obvious from looking. **Leave it out when** there is one part or an obvious pair, the component only arranges content given to it, the parts are really variants or states, or the evidence below is too thin. Leaving it out is a normal result: say so in a sentence only if the requester asked for anatomy.
+
+**Which parts.** Identify them from evidence, never from how such components usually look:
+
+| Source | Settles |
+|---|---|
+| Implementation | Whether the part ships, and when it renders |
+| Figma layers and properties | Which parts the design treats as distinct, and their names |
+| Existing page | The names readers already know. These win over Figma's, and both win over prop names |
+
+- A part is something a person can see and would name. Wrappers, spacing, states (loading, error) and pseudo-elements such as placeholders are not parts; mention one under the part it belongs to if it matters.
+- A part only in Figma has not shipped: leave it out and report it. A part only in code may be shown; report it if its name is a guess.
+- List a part that is a component of its own as one part. Its insides belong on its own page.
+- If sources disagree about what a part is, leave that part out and surface the question. If that leaves too little to be useful, leave out the diagram.
+
+**Required or optional.** Optional means the component is complete and used as recommended without it; add "(optional)" to the name. A prop being optional in the types does not settle this: guidance may still require the part. Two parts that replace each other are not both optional; say so in the description.
+
+**The example.** Use the live component in its most typical form, with realistic short content and every listed part visible. One diagram is normally enough. If no single example can show all the parts, leave out the rarer ones. Never fake a part, copy the component's markup or restyle it to get a picture.
+
+**Descriptions.** One or two short sentences a designer can use: what the part is for, or what decides its look or presence. No prop names, sizes, token names or advice found elsewhere on the page. The rules in "Kinds of content" apply to every description.
+
+**Keeping it right.** An existing diagram is approved content. Change it only when evidence shows it is wrong, and only the part concerned:
+
+| What is wrong | Fix |
+|---|---|
+| A shipped part a reader would look for is missing | Add it where it reads naturally; numbers follow |
+| A listed part no longer ships | Remove it |
+| A part was renamed for users, or became optional or required | Correct its name |
+| A description is no longer true | Correct that description |
+| A marker finds nothing, or sits on the wrong element | Fix how it finds the part; keep the words |
+
+Styling changes, new variants, renamed Figma layers and refactors that leave the same parts are not reasons to edit. Neither is preferring other parts, names, order or example content. If removals leave a diagram that no longer earns its place, surface that instead of deleting it.
 
 ## Kinds of content
 

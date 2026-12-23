@@ -24,6 +24,7 @@ Edit for: open changes with impact `docs`, and discrepancies with owner `docs`, 
 - Something that exists only in Figma has not shipped. Do not document it as available; it is a `code` or `decision` finding.
 - **Asking for a fix is the decision standard.md requires** before changing existing wording, but only for the lines that carry that finding, and only as far as evidence supports. If correcting it would need a new design rule, leave the text and surface it.
 - Fix a story when the finding is in the story. Change what is wrong in it and keep its id, name, content and purpose.
+- For an anatomy diagram, fix only the parts the finding names (standard.md, "Keeping it right"). Adding a diagram to a page that has none is a documentation request, not a fix.
 - Look for the same mistake elsewhere in this component's page and stories, and fix those too. Do not go looking for other improvements.
 - If the fix would overwrite an uncommitted edit that appears deliberate and is not itself the error, hold it back and say so.
 

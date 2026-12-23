@@ -14,7 +14,7 @@ Run all of it on every explicit question, even if you checked moments ago. Never
 2. **Capture Figma.** Find the component's page and component set ids (vibe.md, "Retrieving Figma data"; an existing record in the config's `stateDir` lists them under `figma`; if a listed node is gone, search again). Load the `figma-use` skill, then run `scripts/figma-snapshot.js` through `use_figma` with only `PAGE_ID` and `SET_IDS` filled in. Write the returned JSON, exactly as returned, to a new temporary file outside the repository. On a checksum error, capture again; never edit the file to make it pass. If Figma is unreachable, run step 3 without `--figma`.
 3. **Compare:** `<check> check --component <Name> --figma <file>`. The first run creates the reference by itself.
 4. **Judge each change** that has no `impact` yet, or is `changed-again`. Read the source itself: `<check> diff --component <Name> --key <key>` for files, and the current docs and stories.
-   - `docs`: what a designer or engineer reads on the page is now wrong or meaningfully incomplete.
+   - `docs`: what a designer or engineer reads on the page is now wrong or meaningfully incomplete, an anatomy diagram included.
    - `none`: internal refactor, tests, dependency version with no visible effect, formatting, or a change the page already reflects. Say why.
    - `unsure`: you could not establish the effect. Say what is missing.
    A digest that changed with no readable fact to explain it means "something changed that the summary does not describe". Narrow it with the digest names (which aspect, which variant option), inspect those variants in Figma, and use `unsure` if still unexplained.
@@ -24,6 +24,8 @@ Run all of it on every explicit question, even if you checked moments ago. Never
    - `design`: Figma is missing something or differs from what shipped, and the page is right.
    - `code`: the implementation or a token definition looks wrong, or lacks something Figma has.
    - `decision`: sources support more than one answer, or guidance needs a design owner.
+
+   **If the page has an anatomy diagram**, compare its parts with the shipped component using "Keeping it right" in standard.md: on the first run, and later when a change touches the component's rendering, its Figma properties or layout, or the diagram. Run the anatomy check too (vibe.md, "Validation"). A wrong or missing part, or a misplaced marker, is a `docs` discrepancy naming the part; if the part exists only in Figma, it is `code` or `decision`. A page without a diagram is not out of date for that reason: mention it only if anatomy would clearly help, as an offer.
 
    **A discrepancy keeps its identity while its core claim holds.** For each open one ask only "is this still true?". If yes, leave it, or `update` its wording. An unrelated change to the same source (a new size in Figma when the finding is about a missing one) is not a reason to close and re-add it. `close` only what the current files disprove, or what the requester says is intentional or not a problem, with that as the evidence. Do not raise a dismissed one again unless its facts change. If a closed one is true again, `reopen` it. `add` only a different problem, with `causedBy` set to the open change that introduced it, if one did. A confirmed problem from step 5 is a discrepancy too, usually owned by `design` or `code`. If the change behind a `causedBy` was reverted or changed again, ask whether that finding is still true.
 7. **Record** steps 4 to 6: `<check> annotate --component <Name> --input <notes.json>`, with
@@ -59,6 +61,6 @@ Short, in design terms, outcome first. No keys, hashes, file lists or commands u
 
 ## Limits to keep in mind
 
-- Figma capture does not see prototyping, annotations, comments, layer names or label text in variants. Variable values are listed per mode only for variables the component binds.
+- Figma capture does not see prototyping, annotations, comments, layer names or label text in variants. A part added or removed there shows only as a changed property or layout digest, so read the layers. Variable values are listed per mode only for variables the component binds.
 - Implementation tracking covers the component's own folder and its dependency versions, not the source of components it builds on.
 - The reference is local to this machine and checkout, untracked by Git. A fresh clone starts again.

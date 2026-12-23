@@ -1,0 +1,6 @@
+.monday-storybook-chips {
+  // Doubled so it outweighs the chip's own padding whatever the load order
+  &_chip-padding#{&}_chip-padding {
+    padding: 0 24px;
+  }
+}

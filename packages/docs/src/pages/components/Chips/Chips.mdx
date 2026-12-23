@@ -1,7 +1,8 @@
 import { Meta } from "@storybook/blocks";
 import { Chips } from "@vibe/core";
-import { TipLabel } from "./Chips.stories.helpers";
+import { ChipsAnatomy, TipLabel } from "./Chips.stories.helpers";
 import * as ChipsStories from "./Chips.stories";
+import "./Chips.stories.scss";
 
 <Meta of={ChipsStories} />
 
@@ -31,6 +32,17 @@ import { Chips } from "@vibe/core";
   ]}
 />
 
+## Anatomy
+
+<ChipsAnatomy />
+
+## Behaviour
+
+- Chips show a remove button by default. Set `readOnly` to hide it. Disabled chips never show it.
+- Selecting the remove button calls `onDelete` with the chip's `id`. The chip does not remove itself, so update your own list in response.
+- A chip with `onClick` can be focused and activated with Enter or Space. The remove button is a separate tab stop and does not trigger `onClick`.
+- Chips have a 4px margin on each side, which puts 8px between neighbours. Set `noMargin` when the parent layout controls the spacing.
+
 ## Accessibility
 
 <UsageGuidelines
@@ -43,11 +55,11 @@ import { Chips } from "@vibe/core";
       the remove button (defaults to "Remove", but should be more specific like "Remove John Smith" or "Delete tag").
     </>,
     <>
-      Use the <code>ariaLabel</code> prop when the visible <code>label</code> text alone doesn't provide enough context
+      Use the <code>aria-label</code> prop when the visible <code>label</code> text alone doesn't provide enough context
       for screen readers to understand the chip's purpose or when chips contain complex content.
     </>,
     <>
-      For clickable chips, ensure the <code>ariaLabel</code> describes the action that will occur when clicked.
+      For clickable chips, ensure the <code>aria-label</code> describes the action that will occur when clicked.
     </>,
     <>
       When using icons or avatars in chips, ensure they are purely decorative and don't replace the descriptive text.
@@ -58,6 +70,12 @@ import { Chips } from "@vibe/core";
 <TipLabel />
 
 ## Variants
+
+### Sizes
+
+Chips are 24px high by default. Set `size="small"` for a 20px chip with tighter padding.
+
+<Canvas of={ChipsStories.Sizes} />
 
 ### With read only state
 
