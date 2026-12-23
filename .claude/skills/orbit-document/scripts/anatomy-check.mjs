@@ -10,21 +10,25 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { componentIndex, explain } from "./components.mjs";
 
 const option = key => { const i = process.argv.indexOf(`--${key}`); return i < 0 ? undefined : process.argv[i + 1]; };
 const stop = message => { console.error(message); process.exit(2); };
 const name = option("component"), out = option("out");
-if (!/^[A-Za-z0-9]+$/.test(name || "")) stop("--component <Name> is required (the exported component name)");
+if (!name) stop("--component <Name> is required");
 if (!out) stop("--out <dir> is required");
 const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const config = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "../references/vibe.config.json"), "utf8"));
+process.chdir(root);
+const found = componentIndex(config).resolve(name);
+if (found.problem) stop(explain(found));
 const { url, root: storybookRoot, views } = config.storybook;
 fs.mkdirSync(out, { recursive: true });
 
 let index, chromium;
 try { index = await (await fetch(`${url}/index.json`)).json(); } catch { stop(`Storybook is not reachable at ${url}; diagrams not verified`); }
 try { ({ chromium } = createRequire(path.join(root, "package.json"))("playwright")); } catch { stop("Playwright is not installed; diagrams not verified"); }
-const folders = config.docs.map(d => `${d.replace("{Name}", name)}/`);
+const folders = found.docs.map(d => `${d}/`);
 const pages = Object.values(index.entries).filter(e => e.type === "docs" && folders.some(f => path.join(storybookRoot, e.importPath).startsWith(f)));
 if (!pages.length) stop(`no docs page for ${name} in Storybook`);
 

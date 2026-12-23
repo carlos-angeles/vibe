@@ -20,8 +20,8 @@ Before editing, note the docs folder as you found it (`git diff HEAD` on it, and
 
 Edit for: open changes with impact `docs`, and discrepancies with owner `docs`, within the requested scope. Nothing else. No such finding means **no edits**: say the docs need nothing, and mention what is open elsewhere.
 
-- **Design, code or decision findings are not fixed here.** Never touch implementation, tokens or Figma, and never bend the page to make one disappear: do not add a caveat or drop correct content just to close it. Report it with who needs to act and what you recommend.
-- Something that exists only in Figma has not shipped. Do not document it as available; it is a `code` or `decision` finding.
+- **Design, code or decision findings are not fixed here.** Never touch implementation, tokens or Figma, and never bend the page to make one disappear: do not add a caveat or drop correct content just to close it. They stay in the record; mention them as step 6 says.
+- Something that exists only in Figma has not shipped. Do not document it as available; it is a `decision` finding.
 - **Asking for a fix is the decision standard.md requires** before changing existing wording, but only for the lines that carry that finding, and only as far as evidence supports. If correcting it would need a new design rule, leave the text and surface it.
 - Fix a story when the finding is in the story. Change what is wrong in it and keep its id, name, content and purpose.
 - For an anatomy diagram, fix only the parts the finding names (standard.md, "Keeping it right"). Adding a diagram to a page that has none is a documentation request, not a fix.
@@ -36,6 +36,8 @@ SKILL.md steps 6 and 7. In addition:
 
 ## 5. Settle
 
+If `known` had no `checked` date, there is no comparison point yet: skip steps 1 and 3, so that the first real check still starts one. If nothing was recorded at all, there is nothing to settle.
+
 1. Run `<check> check` again with the same capture file (without `--figma` if it has gone stale; documentation edits cannot change Figma). The script refuses to settle anything against an older check.
 2. `close` each discrepancy the current files now disprove, with the evidence. Partly fixed stays open: `update` it to what remains.
 3. `resolve --keys` for each change the page now demonstrably reflects, and for the `docs/` changes made by your own edits. If a `docs/` change also contains someone else's edits, resolve it only once you have read and assessed those too.
@@ -47,6 +49,6 @@ A finding whose fix you could not verify stays open; say so.
 
 SKILL.md "Response to the requester", with:
 - what was corrected, and what it means for someone using the page, one line per meaningful fix;
-- what remains and who it belongs to (design, engineering, or a decision for them), each with a recommendation. If it was already explained in this conversation, a short mention is enough;
+- what remains and who it belongs to (design, engineering, or a decision for them), each with a recommendation. If it was already known before this request, a short mention is enough;
 - what could not be verified, if anything.
 If nothing was edited, say so first and give the reason in a sentence.

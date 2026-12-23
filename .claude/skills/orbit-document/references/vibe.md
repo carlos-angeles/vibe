@@ -30,19 +30,19 @@ Private Figma identifiers live in `.claude/orbit.local.json`. It is separate fro
 
 ## Resolving a component
 
-**A component is public if `@vibe/core` exports it**, not if it has a docs folder. Discover candidates from all of these and combine them:
+Run `node .claude/skills/orbit-document/scripts/orbit-check.mjs find --component "<what they said>"`. It ignores case, spacing, plurals and a trailing "component", knows common aliases, and writes nothing. Use it for every request, before reading sources; do not guess paths from the name. The other scripts accept the same names.
 
-1. **Public exports.** Read `packages/core/src/components/index.ts`. Follow each `export * from "@vibe/<pkg>"` into that package's `src/index.ts`. Honour explicit named exports and comments that say something is intentionally not exported. A React component (PascalCase) reachable this way is public; hooks, contexts and utilities are not components for this purpose.
-2. **Implementation folders** under `packages/components/*/src/` and `packages/core/src/components/`.
-3. **Documentation folders and story titles** under `packages/docs/src/pages/components/`.
-4. **`dist/metadata.json`** when present: `displayName`, `filePath`, resolved `props`, `storyUrl`. Use it as a hint only. It lists some things that are not public (for example a component that the core index deliberately omits), so confirm against step 1.
+- `component`: the exported name. `null` means the name covers a group (Tabs is TabList, Tab, TabPanels, ...): treat the group as the subject.
+- `unit`: the component whose docs folder, sources and comparison record it shares. A part such as MenuItem belongs to Menu: check the unit, then answer about the part. Document it on its own page if the folder has one, otherwise on the parent's page.
+- `implementation` and `docs`: the folders to read, all of them. Empty `docs` means it has no page yet; a public component can still be documented.
+- `public: false`: internal, so not documentable on request. Say so.
+- `problem` with `options`: ask a one-line question listing them. With no options, say you could not find it and ask what they mean. If the word plainly describes one component's purpose, you may suggest it, but do not proceed on a guess.
+- `known`: findings and decisions already recorded for the unit (SKILL.md, "Findings and decisions"). For a part, use those that concern it.
+- `missing`: a source listed in the config is gone. Find where it moved, and say the check is incomplete.
 
-Classify:
-- **Public component:** documentable even with no docs folder or stories.
-- **Sub-component** (parts exported alongside a parent, such as a list item, header, tab or footer): documented on the parent's page unless it already has its own page.
-- **Internal helper** (not exported from `@vibe/core`, or a hook, context, wrapper or utility): not documentable on request; tell the requester it is internal.
+**A component is public if `@vibe/core` exports it**, not if it has a docs folder. Hooks, contexts and utilities are not components for this purpose. Names that the code structure cannot explain are in `vibe.config.json`: `components` (parts and sources outside the component's own folder) and `aliases` (a list means it is ambiguous, so ask). Do not edit them during a request.
 
-Matching the requested name: lowercase both sides, remove spaces, hyphens and underscores, drop a trailing "component" and a trailing plural "s". "text field", "Text-Field" and "textfield" all match `TextField`; "buttons" matches `Button`. Exactly one public match: proceed. Several (for example "input": `TextField`, `NumberField`, ...) or none: ask a one-line question listing the closest options. A name that resolves only to an internal helper or sub-component gets the explanation above, not a guess.
+`dist/metadata.json`, when present, is a hint for resolved `props` and `storyUrl` only; it lists some things that are not public.
 
 A folder can hold several pages (Dropdown has a parent, a Basic and a Box mode page). Treat the folder as the unit and read all its pages. A public component with no folder gets a new `packages/docs/src/pages/components/<Name>/` folder.
 
