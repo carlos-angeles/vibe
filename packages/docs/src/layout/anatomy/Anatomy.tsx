@@ -1,5 +1,6 @@
 import React, { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import cx from "classnames";
+import { type Connector, connectRow, type Target } from "./connectors";
 import styles from "./Anatomy.module.scss";
 
 export interface AnatomyPart {
@@ -20,37 +21,15 @@ interface AnatomyProps {
   children: ReactNode;
 }
 
-interface Leader {
-  markerX: number;
-  markerY: number;
-  partX: number;
-  partY: number;
-}
-
-const MARKER_GAP = 8;
 /** Space between the end of a line and its part, so the dot never covers an icon or text */
 const PART_GAP = 5;
-
-/** Moves markers that share a row apart, keeping their order and staying inside the row. */
-function spread(leaders: Leader[], markerSize: number, rowWidth: number) {
-  const row = [...leaders].sort((a, b) => a.partX - b.partX);
-  const step = markerSize + MARKER_GAP;
-  row.forEach((leader, i) => {
-    if (i > 0) leader.markerX = Math.max(leader.markerX, row[i - 1].markerX + step);
-  });
-  let limit = rowWidth - markerSize / 2;
-  [...row].reverse().forEach(leader => {
-    leader.markerX = Math.min(leader.markerX, limit);
-    limit = leader.markerX - step;
-  });
-}
 
 /** Shows a live component with numbered markers and a matching list of its parts. */
 const Anatomy = ({ parts, children }: AnatomyProps) => {
   const canvasRef = useRef<HTMLDivElement>(null);
   const componentRef = useRef<HTMLDivElement>(null);
   const markerRefs = useRef<Record<string, HTMLSpanElement | null>>({});
-  const [leaders, setLeaders] = useState<Record<string, Leader> | null>(null);
+  const [leaders, setLeaders] = useState<Record<string, Connector> | null>(null);
 
   const findPart = useCallback(
     ({ id, selector }: AnatomyPart) => componentRef.current?.querySelector(selector ?? `[data-part="${id}"]`),
@@ -61,28 +40,39 @@ const Anatomy = ({ parts, children }: AnatomyProps) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const origin = canvas.getBoundingClientRect();
-    const next: Record<string, Leader> = {};
-    const rows: Record<"top" | "bottom", Leader[]> = { top: [], bottom: [] };
+    const next: Record<string, Connector> = {};
+    const targets: (Target & { id: string; side: "top" | "bottom" })[] = [];
     let markerSize = 0;
 
     parts.forEach(part => {
       const element = findPart(part);
       const marker = markerRefs.current[part.id];
       if (!element || !marker) return;
-      const { side = "top" } = part;
+      const { id, side = "top" } = part;
       const rect = element.getBoundingClientRect();
-      const partX = rect.left - origin.left + rect.width / 2;
-      markerSize = marker.offsetWidth;
-      next[part.id] = {
-        markerX: partX,
-        markerY: side === "top" ? marker.offsetTop + marker.offsetHeight : marker.offsetTop,
-        partX,
-        partY: (side === "top" ? rect.top - PART_GAP : rect.bottom + PART_GAP) - origin.top
+      const bounds = {
+        left: rect.left - origin.left,
+        right: rect.right - origin.left,
+        top: rect.top - origin.top,
+        bottom: rect.bottom - origin.top
       };
-      rows[side].push(next[part.id]);
+      markerSize = marker.offsetWidth;
+      targets.push({
+        id,
+        side,
+        bounds,
+        markerY: side === "top" ? marker.offsetTop + marker.offsetHeight : marker.offsetTop,
+        partY: side === "top" ? bounds.top - PART_GAP : bounds.bottom + PART_GAP
+      });
     });
 
-    Object.values(rows).forEach(row => spread(row, markerSize, origin.width));
+    const allBounds = targets.map(({ bounds }) => bounds);
+    (["top", "bottom"] as const).forEach(side => {
+      const row = targets.filter(target => target.side === side);
+      connectRow(row, allBounds, markerSize, origin.width).forEach((connector, i) => {
+        next[row[i].id] = connector;
+      });
+    });
     setLeaders(current => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
   }, [parts, findPart]);
 
@@ -122,14 +112,19 @@ const Anatomy = ({ parts, children }: AnatomyProps) => {
         <div ref={canvasRef} className={styles.canvas} aria-hidden="true" {...{ inert: "" }}>
           <div ref={componentRef}>{children}</div>
           <svg className={styles.leaders}>
-            {Object.entries(leaders ?? {}).map(([id, { markerX, markerY, partX, partY }]) => (
-              <g key={id}>
-                <line className={styles.halo} x1={markerX} y1={markerY} x2={partX} y2={partY} />
-                <circle className={styles.halo} cx={partX} cy={partY} r={3} />
-                <line className={styles.line} x1={markerX} y1={markerY} x2={partX} y2={partY} />
-                <circle className={styles.dot} cx={partX} cy={partY} r={3} />
-              </g>
-            ))}
+            {parts.map(({ id }) => {
+              const leader = leaders?.[id];
+              if (!leader) return null;
+              const { path, partX, partY } = leader;
+              return (
+                <g key={id}>
+                  <path className={styles.halo} d={path} />
+                  <circle className={styles.halo} cx={partX} cy={partY} r={3} />
+                  <path className={styles.line} d={path} />
+                  <circle className={styles.dot} cx={partX} cy={partY} r={3} />
+                </g>
+              );
+            })}
           </svg>
           {parts.map(({ id, side = "top" }, index) => (
             <span
