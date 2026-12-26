@@ -69,12 +69,14 @@
 }
 
 .line {
+  fill: none;
   stroke: var(--sb-primary-text-color);
   stroke-width: 1;
 }
 
 // Keeps lines and dots legible where they cross the component
 .halo {
+  fill: none;
   stroke: var(--sb-allgrey-background-color);
   stroke-width: 3;
 }
