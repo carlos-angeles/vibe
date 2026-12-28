@@ -1,0 +1,307 @@
+.structure {
+  // Mixed with the text color, so that it stays readable as small text in every theme
+  --structure-measure: color-mix(in srgb, var(--color-dark_purple) 45%, var(--sb-primary-text-color));
+  --structure-shade: color-mix(in srgb, var(--color-dark_purple) 22%, var(--sb-allgrey-background-color));
+  --structure-selected: color-mix(in srgb, var(--sb-link-color) 80%, var(--sb-primary-text-color));
+  container-type: inline-size;
+  width: 100%;
+  margin-top: var(--sb-spacing-xl);
+  color: var(--sb-primary-text-color);
+  font-family: var(--sb-font-family);
+  font-size: var(--sb-small-text-font-size);
+  line-height: var(--sb-text-line-height-small);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sb-spacing-small-medium);
+  margin-bottom: var(--sb-spacing-medium);
+}
+
+.structure .title {
+  margin: 0;
+}
+
+.variants {
+  display: flex;
+  gap: var(--sb-spacing-xxs);
+  padding: 3px;
+  border-radius: var(--sb-border-radius-medium);
+  background: var(--sb-allgrey-background-color);
+}
+
+.variant,
+.select {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.variant {
+  padding: var(--sb-spacing-xs-small) var(--sb-spacing-medium);
+  border-radius: 6px;
+
+  &[aria-pressed="true"] {
+    background: var(--sb-primary-background-color);
+    box-shadow: 0 1px 4px rgb(16 18 42 / 15%);
+    color: var(--structure-selected);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sb-link-color);
+    outline-offset: 2px;
+  }
+}
+
+.panel {
+  position: relative;
+  border-radius: var(--sb-border-radius-medium);
+  background: var(--sb-allgrey-background-color);
+
+  // Dots that fade out behind the component
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(var(--sb-layout-border-color) 0.8px, transparent 1px) center / 16px 16px;
+    mask-image: linear-gradient(90deg, #000, transparent 42%, transparent 58%, #000);
+    opacity: 0.5;
+  }
+}
+
+.stage {
+  position: relative;
+  overflow-x: auto;
+}
+
+.canvas {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  // Grows with a component wider than the stage, which then scrolls
+  width: max-content;
+  min-width: 100%;
+  min-height: 200px;
+  // Room for the lines above and beside the component
+  padding: 72px 64px var(--sb-spacing-xl);
+}
+
+.frame {
+  position: relative;
+  // Variants share one place, so that switching between them does not move the page
+  grid-area: 1 / 1;
+
+  &[data-probing] * {
+    &,
+    &::before,
+    &::after {
+      transition: none !important;
+    }
+  }
+}
+
+.hidden {
+  visibility: hidden;
+}
+
+.component {
+  width: max-content;
+  transform-origin: 0 0;
+}
+
+// Same origin and scale as the component, so that both are rounded to the same pixels
+.annotations {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.space,
+.annotation {
+  position: absolute;
+}
+
+.space {
+  // In the component's pixels, so 3px and 4px in the preview at its largest
+  background:
+    repeating-linear-gradient(
+      135deg,
+      transparent 0 1px,
+      color-mix(in srgb, var(--structure-measure) 30%, transparent) 1px 1.333px
+    ),
+    var(--structure-shade);
+}
+
+.annotation {
+  overflow: visible;
+}
+
+.outline {
+  fill: none;
+  stroke: var(--structure-measure);
+  stroke-width: 2;
+}
+
+.line,
+.extension {
+  fill: none;
+  stroke: var(--structure-measure);
+  stroke-width: 1;
+}
+
+.extension {
+  stroke-dasharray: 3 2;
+  opacity: 0.65;
+}
+
+.value {
+  fill: var(--structure-measure);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.note {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sb-spacing-xs) var(--sb-spacing-small);
+  min-height: 24px;
+  padding: 0 var(--sb-spacing-small) var(--sb-spacing-medium);
+  color: var(--structure-measure);
+}
+
+.token {
+  margin: 0;
+  border: 0;
+  background: var(--structure-shade);
+  color: var(--sb-primary-text-color);
+}
+
+.tableWrapper {
+  overflow-x: auto;
+  margin-top: var(--sb-spacing-small-medium);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+  text-align: start;
+
+  th,
+  td {
+    padding: var(--sb-spacing-small-medium);
+    font-weight: 400;
+    text-align: start;
+  }
+
+  thead th {
+    border-bottom: 1px solid var(--sb-layout-border-color);
+    color: var(--sb-secondary-text-color);
+    font-size: 13px;
+
+    &.current {
+      color: var(--structure-selected);
+      font-weight: 600;
+    }
+  }
+}
+
+.caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.row {
+  position: relative;
+  height: 60px;
+
+  &:hover {
+    background: var(--sb-allgrey-background-color);
+  }
+
+  &.activeRow {
+    background: color-mix(in srgb, var(--sb-primary-selected-color) 50%, var(--sb-primary-background-color));
+
+    .cellToken {
+      color: inherit;
+    }
+  }
+}
+
+.table .select {
+  padding: 0;
+  text-align: start;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--sb-border-radius-small);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--sb-link-color);
+      outline-offset: -2px;
+    }
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--structure-selected);
+    font-weight: 600;
+  }
+}
+
+.cellToken {
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sb-secondary-text-color);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.error {
+  margin-top: var(--sb-spacing-small);
+  color: var(--sb-negative-color);
+}
+
+.hint {
+  margin: var(--sb-spacing-small-medium) 0 0;
+  color: var(--sb-secondary-text-color);
+  font-size: 13px;
+}
+
+@container (max-width: 420px) {
+  .table th,
+  .table td {
+    padding: var(--sb-spacing-small) var(--sb-spacing-xs);
+    font-size: 13px;
+  }
+
+  .cellToken {
+    font-size: 11px;
+  }
+}
