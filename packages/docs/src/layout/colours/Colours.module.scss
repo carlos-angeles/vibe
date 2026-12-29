@@ -1,0 +1,508 @@
+// The root and the header use the styles of Structure
+
+.dimensions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sb-spacing-small) var(--sb-spacing-large);
+}
+
+.dimension {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sb-spacing-xs) var(--sb-spacing-small);
+
+  > span:first-child:not(:only-child) {
+    color: var(--sb-secondary-text-color);
+    font-size: 13px;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.dropdown {
+  position: relative;
+  display: inline-flex;
+  border-radius: var(--sb-border-radius-medium);
+  background: var(--sb-allgrey-background-color);
+
+  // The same arrow as the rows that open
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 14px;
+    width: 6px;
+    height: 6px;
+    border: solid var(--sb-secondary-text-color);
+    border-width: 0 1.5px 1.5px 0;
+    pointer-events: none;
+    transform: translateY(-70%) rotate(45deg);
+  }
+
+  select {
+    appearance: none;
+    margin: 0;
+    // As high as the segmented control beside it
+    padding: 9px 34px 9px var(--sb-spacing-small-medium);
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: var(--structure-selected);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--sb-link-color);
+      outline-offset: 2px;
+    }
+  }
+
+  // The list takes its colours from here in browsers that style it
+  option {
+    background: var(--sb-primary-background-color);
+    color: var(--sb-primary-text-color);
+    font-weight: 400;
+  }
+}
+
+.panel {
+  // Declared again, because the preview can have another theme than the page
+  --colours-selected: color-mix(in srgb, var(--sb-link-color) 80%, var(--sb-primary-text-color));
+  overflow-x: auto;
+  border-radius: var(--sb-border-radius-medium);
+  color: var(--sb-primary-text-color);
+}
+
+// Themes set a background on the element that has their class
+.colours .panel {
+  background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--sb-layout-border-color) 52%, transparent) 0.85px,
+        transparent 1px
+      )
+      0 0 / 16px 16px,
+    var(--sb-allgrey-background-color);
+}
+
+.states {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sb-spacing-xs);
+  padding: var(--sb-spacing-small-medium) var(--sb-spacing-small);
+}
+
+.state {
+  position: relative;
+  display: flex;
+  // Equally wide until a component needs more. The states then wrap, and the panel scrolls when one alone is too wide.
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sb-spacing-medium);
+  box-sizing: border-box;
+  min-width: max-content;
+  padding: var(--sb-spacing-medium) var(--sb-spacing-small-medium) var(--sb-spacing-small);
+  border: 2px solid transparent;
+  border-radius: var(--sb-border-radius-medium);
+
+  &:only-child {
+    padding-block: var(--sb-spacing-large);
+  }
+
+  &:hover:not(:only-child) {
+    background: color-mix(in srgb, var(--sb-primary-background-color) 55%, transparent);
+  }
+
+  &.selected,
+  &.selected:hover {
+    border-color: var(--colours-selected);
+    background: var(--sb-primary-background-color);
+  }
+}
+
+// The component and what stands in for it share one place, so that neither moves the page
+.preview {
+  display: grid;
+  flex: 1;
+  place-items: center;
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.unavailable {
+  padding: var(--sb-spacing-xs) var(--sb-spacing-small-medium);
+  border: 1px dashed var(--sb-ui-border-color);
+  border-radius: var(--sb-border-radius-small);
+  color: var(--sb-secondary-text-color);
+  font-size: 13px;
+}
+
+.component {
+  display: flex;
+  align-items: center;
+  // Keeps layered and fixed parts of the component inside the preview, below the button that selects it
+  contain: layout;
+
+  // Colours are read at once, and changed for a moment while they are checked
+  &,
+  & *,
+  & *::before,
+  & *::after {
+    transition: none !important;
+  }
+}
+
+.concealed {
+  opacity: 0;
+}
+
+.select,
+.disclosure,
+.themeToggle {
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.select {
+  padding: 0;
+  color: var(--sb-primary-text-color);
+
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    border-radius: 6px;
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--colours-selected);
+    font-weight: 600;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--sb-link-color);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.converter {
+  display: none;
+  transition: none;
+}
+
+.table {
+  width: 100%;
+  margin-top: var(--sb-spacing-medium);
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th,
+  td {
+    padding: var(--sb-spacing-small-medium) var(--sb-spacing-small);
+    font-weight: 400;
+    text-align: start;
+  }
+
+  thead th {
+    padding-block: var(--sb-spacing-small);
+    border-bottom: 1px solid var(--sb-layout-border-color);
+    color: var(--sb-secondary-text-color);
+    font-size: 13px;
+
+    &:first-child {
+      width: 22%;
+    }
+
+    &:last-child {
+      width: 30%;
+    }
+  }
+
+  code {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.row {
+  position: relative;
+  border-bottom: 1px solid var(--sb-layout-border-color);
+
+  &.open {
+    border-bottom: 0;
+  }
+
+  &.open,
+  &.expandable:hover {
+    background: var(--sb-allgrey-background-color);
+  }
+}
+
+.sourceContent,
+.valueContent {
+  display: flex;
+  align-items: center;
+  gap: var(--sb-spacing-small-medium);
+}
+
+.valueContent {
+  justify-content: space-between;
+}
+
+.detail {
+  display: block;
+  color: var(--sb-secondary-text-color);
+  font-size: 12px;
+}
+
+.swatch {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  border: 1px solid color-mix(in srgb, var(--sb-ui-border-color) 70%, transparent);
+  border-radius: 5px;
+
+  > span {
+    position: absolute;
+    inset: 0;
+  }
+
+  // The squares that image editors use, in neutral colours that do not depend on the theme
+  &.translucent {
+    background: repeating-conic-gradient(#cccccc 0 25%, #ffffff 0 50%) 0 0 / 10px 10px;
+  }
+
+  &.empty {
+    background: linear-gradient(135deg, transparent 46%, var(--sb-secondary-text-color) 47% 53%, transparent 54%);
+  }
+
+  &.missing {
+    border-style: dashed;
+  }
+}
+
+.disclosure {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 7px;
+    height: 7px;
+    margin: 2px auto 0;
+    border: solid var(--sb-secondary-text-color);
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+  }
+
+  &[aria-expanded="true"]::before {
+    margin-top: 7px;
+    transform: rotate(225deg);
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: var(--sb-border-radius-small);
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--sb-link-color);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.pathRow {
+  border-bottom: 1px solid var(--sb-layout-border-color);
+  background: var(--sb-allgrey-background-color);
+
+  > td {
+    padding-top: 0;
+    // Starts below the token it explains
+    padding-inline-start: calc(22% + var(--sb-spacing-small-medium));
+  }
+}
+
+.path {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+
+  li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 84px minmax(0, 1fr);
+    gap: var(--sb-spacing-xs-small);
+    align-items: baseline;
+    margin: 0;
+    padding: var(--sb-spacing-xs-small) 0 var(--sb-spacing-xs-small) 22px;
+
+    // The line that joins the steps, and its branch to this one
+    &::before,
+    &::after {
+      content: "";
+      position: absolute;
+      inset-inline-start: 5px;
+      border: 0 solid var(--sb-ui-border-color);
+    }
+
+    &::before {
+      top: 0;
+      bottom: 0;
+      border-inline-start-width: 1px;
+    }
+
+    &:last-child::before {
+      bottom: auto;
+      height: 16px;
+    }
+
+    &::after {
+      top: 16px;
+      width: 10px;
+      border-top-width: 1px;
+    }
+  }
+
+  .path {
+    grid-column: 1 / -1;
+  }
+}
+
+.layer,
+.referenceValue {
+  color: var(--sb-secondary-text-color);
+}
+
+.reference {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sb-spacing-small-medium);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sb-spacing-small) var(--sb-spacing-medium);
+  margin-top: var(--sb-spacing-small-medium);
+
+  p {
+    margin: 0;
+  }
+}
+
+.themeToggle {
+  padding: var(--sb-spacing-xs) var(--sb-spacing-small);
+  border-radius: var(--sb-border-radius-small);
+  color: var(--structure-selected);
+  font-weight: 600;
+
+  &:hover {
+    background: var(--sb-allgrey-background-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--sb-link-color);
+    outline-offset: 2px;
+  }
+}
+
+// The token moves below its element and value
+@container (max-width: 560px) {
+  .table {
+    &,
+    thead,
+    tbody {
+      display: block;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      padding: var(--sb-spacing-small) var(--sb-spacing-xs);
+    }
+
+    th,
+    td,
+    thead th {
+      width: auto;
+      padding: var(--sb-spacing-xs) 0;
+    }
+
+    thead th:nth-child(n) {
+      width: auto;
+      border-bottom: 0;
+      white-space: nowrap;
+    }
+
+    thead th:nth-child(2) {
+      // Hidden from view only, because the cells are still read with it
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    thead tr {
+      border-bottom: 1px solid var(--sb-layout-border-color);
+    }
+
+    .source {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+  }
+
+  .table .pathRow {
+    display: block;
+    padding-top: 0;
+
+    > td {
+      display: block;
+      padding: 0 0 var(--sb-spacing-xs);
+    }
+  }
+
+  .path li {
+    grid-template-columns: 72px minmax(0, 1fr);
+    padding-inline-start: 18px;
+  }
+}
