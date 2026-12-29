@@ -27,6 +27,8 @@
 
 .variants {
   display: flex;
+  // Only when there are more variants than fit on one line
+  flex-wrap: wrap;
   gap: var(--sb-spacing-xxs);
   padding: 3px;
   border-radius: var(--sb-border-radius-medium);
@@ -89,9 +91,8 @@
   // Grows with a component wider than the stage, which then scrolls
   width: max-content;
   min-width: 100%;
-  min-height: 200px;
-  // Room for the lines above and beside the component
-  padding: 72px 64px var(--sb-spacing-xl);
+  // Room for the lines above and beside the component. The tallest variant sets the height for all of them.
+  padding: 56px 64px var(--sb-spacing-xl);
 }
 
 .frame {
@@ -114,15 +115,15 @@
 
 .component {
   width: max-content;
-  transform-origin: 0 0;
+  // Keeps layered and fixed parts of the component inside the preview, below the annotations
+  contain: layout;
 }
 
-// Same origin and scale as the component, so that both are rounded to the same pixels
+// Same origin as the component, so that both are rounded to the same pixels
 .annotations {
   position: absolute;
   top: 0;
   left: 0;
-  transform-origin: 0 0;
   pointer-events: none;
 }
 
@@ -132,12 +133,11 @@
 }
 
 .space {
-  // In the component's pixels, so 3px and 4px in the preview at its largest
   background:
     repeating-linear-gradient(
       135deg,
-      transparent 0 1px,
-      color-mix(in srgb, var(--structure-measure) 30%, transparent) 1px 1.333px
+      transparent 0 3px,
+      color-mix(in srgb, var(--structure-measure) 30%, transparent) 3px 4px
     ),
     var(--structure-shade);
 }
@@ -197,7 +197,6 @@
 .table {
   width: 100%;
   border-collapse: collapse;
-  table-layout: fixed;
   font-variant-numeric: tabular-nums;
   text-align: start;
 
@@ -206,6 +205,11 @@
     padding: var(--sb-spacing-small-medium);
     font-weight: 400;
     text-align: start;
+  }
+
+  // Keeps each value and token on one line, so that a column is never narrower than what it holds
+  td {
+    white-space: nowrap;
   }
 
   thead th {
@@ -295,6 +299,10 @@
 }
 
 @container (max-width: 420px) {
+  .variant {
+    padding-inline: var(--sb-spacing-small);
+  }
+
   .table th,
   .table td {
     padding: var(--sb-spacing-small) var(--sb-spacing-xs);
