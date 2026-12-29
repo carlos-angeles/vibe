@@ -1,0 +1,224 @@
+// The root, the header and the controls use the styles of Structure
+
+.accessibility {
+  // The section's own heading comes right before it
+  margin-top: 0;
+
+  a {
+    border-radius: var(--sb-border-radius-extra-small);
+    color: var(--structure-selected);
+    text-decoration: underline;
+  }
+
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--sb-link-color);
+    outline-offset: 2px;
+  }
+
+  code {
+    padding: 2px 5px;
+    border: 0;
+    border-radius: var(--sb-border-radius-small);
+    background: var(--sb-allgrey-background-color);
+    color: inherit;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+.introduction {
+  margin: 0 0 var(--sb-spacing-large);
+  font-size: var(--sb-text-font-size);
+  line-height: var(--sb-text-line-height);
+}
+
+.accessibility .header {
+  margin-bottom: var(--sb-spacing-small-medium);
+}
+
+.preview {
+  // Keeps visually hidden inputs in place, so that focusing one does not scroll the page
+  position: relative;
+  display: grid;
+  // As wide as the block, so that components wrap where they can. Others scroll.
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: auto;
+  padding: var(--sb-spacing-large) var(--sb-spacing-medium);
+  border-radius: var(--sb-border-radius-medium);
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--sb-layout-border-color) 52%, transparent) 0.85px, transparent 1px)
+      0 0 / 16px 16px,
+    var(--sb-allgrey-background-color);
+}
+
+.component {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: safe center;
+  align-content: center;
+  min-height: 74px;
+}
+
+.accessibility .hint {
+  margin: var(--sb-spacing-small-medium) 0 0;
+  font-size: var(--sb-small-text-font-size);
+}
+
+.table {
+  width: 100%;
+  margin-top: var(--sb-spacing-small);
+  border-collapse: collapse;
+  table-layout: fixed;
+
+  th,
+  td {
+    padding: var(--sb-spacing-small-medium) var(--sb-spacing-small);
+    border-bottom: 1px solid var(--sb-layout-border-color);
+    font-weight: 400;
+    overflow-wrap: anywhere;
+    text-align: start;
+  }
+
+  th:first-child {
+    width: 28%;
+  }
+
+  thead th {
+    padding-block: var(--sb-spacing-small);
+    color: var(--sb-secondary-text-color);
+    font-size: 13px;
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  .value {
+    font-weight: 600;
+  }
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(84px, 1fr));
+  gap: var(--sb-spacing-small-medium);
+  margin: var(--sb-spacing-small) 0 0;
+  padding: var(--sb-spacing-small-medium) var(--sb-spacing-small);
+  border-bottom: 1px solid var(--sb-layout-border-color);
+
+  dt {
+    color: var(--sb-secondary-text-color);
+    font-size: 13px;
+  }
+
+  dd {
+    margin: var(--sb-spacing-xxs) 0 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.questions {
+  margin-top: var(--sb-spacing-small-medium);
+
+  summary {
+    padding: var(--sb-spacing-xs-small) 0;
+    border-radius: var(--sb-border-radius-small);
+    color: var(--structure-selected);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  p {
+    max-width: 72ch;
+    margin: var(--sb-spacing-xs) 0 var(--sb-spacing-small-medium);
+  }
+}
+
+.accessibility .title {
+  margin: var(--sb-spacing-large) 0 0;
+}
+
+.responsibilities {
+  margin: var(--sb-spacing-small) 0 0;
+  padding-inline-start: var(--sb-spacing-large);
+
+  li {
+    margin: var(--sb-spacing-xs-small) 0;
+  }
+}
+
+.notes p {
+  margin: var(--sb-spacing-small-medium) 0 0;
+  color: var(--sb-secondary-text-color);
+}
+
+.keyboard {
+  // Its header is only for assistive technology, and takes no space
+  position: relative;
+
+  thead th {
+    padding-block: 0;
+    border: 0;
+  }
+
+  kbd {
+    display: inline-block;
+    padding: 1px var(--sb-spacing-small);
+    border: 1px solid var(--sb-ui-border-color);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--sb-allgrey-background-color);
+    color: var(--sb-primary-text-color);
+    font: 500 13px/20px var(--sb-font-family);
+  }
+}
+
+.combination {
+  display: inline-block;
+  margin-block: 1px;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .questions summary {
+    padding-block: var(--sb-spacing-small-medium);
+  }
+}
+
+@container (max-width: 480px) {
+  .preview {
+    padding-inline: var(--sb-spacing-small);
+  }
+
+  .table {
+    th,
+    td {
+      padding-inline: var(--sb-spacing-xs);
+    }
+
+    // Three columns only fit whole words when the text is a little smaller
+    &:not(.keyboard) {
+      font-size: 13px;
+
+      th:first-child {
+        width: 31%;
+      }
+    }
+
+    &.keyboard th:first-child {
+      width: 34%;
+    }
+
+    code {
+      margin: 0;
+      padding-inline: 2px;
+    }
+  }
+
+  .readout {
+    padding-inline: var(--sb-spacing-xs);
+  }
+}
