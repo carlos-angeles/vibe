@@ -1,6 +1,6 @@
 import { type StructureMeasurement, type StructureTarget } from "./Structure.types";
 
-/** In the component's own pixels, relative to its top left corner. Never in enlarged preview pixels. */
+/** In pixels, relative to the component's top left corner */
 export interface Box {
   left: number;
   top: number;
@@ -31,18 +31,14 @@ const round = (value: number) => Math.round(value * 20) / 20;
 const right = ({ left, width }: Box) => left + width;
 const bottom = ({ top, height }: Box) => top + height;
 
-/** How much the preview enlarges the component. Read from the page, so it is right even between renders. */
-const scaleOf = (component: HTMLElement) => new DOMMatrixReadOnly(getComputedStyle(component).transform).a;
-
 function elementBox(element: Element, component: HTMLElement): Box {
-  const scale = scaleOf(component);
   const origin = component.getBoundingClientRect();
   const rect = element.getBoundingClientRect();
   return {
-    left: (rect.left - origin.left) / scale,
-    top: (rect.top - origin.top) / scale,
-    width: rect.width / scale,
-    height: rect.height / scale
+    left: rect.left - origin.left,
+    top: rect.top - origin.top,
+    width: rect.width,
+    height: rect.height
   };
 }
 

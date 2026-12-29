@@ -6,17 +6,13 @@ import { type StructureProps } from "./Structure.types";
 import styles from "./Structure.module.scss";
 
 interface Layout {
-  scale: number;
-  /** Unscaled size of each variant */
-  sizes: Record<string, { width: number; height: number }>;
+  /** Width of the whole component, by variant id */
+  widths: Record<string, number>;
   /** By variant id, then measurement id. Null when the measurement could not be made. */
   readings: Record<string, Record<string, Reading | null>>;
 }
 
-const MAX_SCALE = 3;
-/** Room on each side of the component for the height line and its value */
-const SIDE_ROOM = 64;
-/** Distance from the component to the lines that measure it */
+/** Distance from the component to the lines that measure it. The canvas has padding to make room for them. */
 const LINE_DISTANCE = { above: 28, beside: 18 };
 const TICK = 4;
 const LABEL_GAP = 7;
@@ -27,7 +23,6 @@ const formatValues = (values: number[]) => `${values.join(" × ")} px`;
 
 interface RegionAnnotationProps {
   region: Region;
-  scale: number;
   componentWidth: number;
   isSpace: boolean;
   id: string;
@@ -36,88 +31,77 @@ interface RegionAnnotationProps {
 /**
  * Highlights an area and measures it from outside the component: widths above it and heights to its right.
  *
- * Browsers round the position of a box to whole pixels before a transform enlarges it, so a component's painted edges
- * can be more than a pixel away from its measured ones. Each annotation is therefore a box in the component's own
- * coordinates, which is rounded in the same way. Its contents are scaled back, to be drawn in preview pixels.
+ * Browsers round the edges of a box to whole pixels when they paint it. Each annotation is therefore a box with the
+ * same edges as the area it highlights, which is rounded in the same way.
  */
-const RegionAnnotation = ({ region, scale, componentWidth, isSpace, id }: RegionAnnotationProps) => {
+const RegionAnnotation = ({ region, componentWidth, isSpace, id }: RegionAnnotationProps) => {
   const box = { left: region.left, top: region.top, width: region.width, height: region.height };
-  const [right, bottom] = [region.width * scale, region.height * scale];
-  const y = -region.top * scale - LINE_DISTANCE.above;
-  const x = (componentWidth - region.left) * scale + LINE_DISTANCE.beside;
+  const { width: right, height: bottom } = region;
+  const y = -region.top - LINE_DISTANCE.above;
+  const x = componentWidth - region.left + LINE_DISTANCE.beside;
   const label = (value: number) => formatValues([Math.round(value * 20) / 20]);
 
   return (
     <>
       {isSpace && <div className={styles.space} style={box} data-region={id} />}
       <svg className={styles.annotation} style={box} data-region={isSpace ? undefined : id}>
-        <g transform={`scale(${1 / scale})`}>
-          {!isSpace && (
-            <rect
-              className={styles.outline}
-              x={-OUTLINE_DISTANCE}
-              y={-OUTLINE_DISTANCE}
-              width={right + OUTLINE_DISTANCE * 2}
-              height={bottom + OUTLINE_DISTANCE * 2}
-              rx={region.radius * scale + OUTLINE_DISTANCE}
+        {!isSpace && (
+          <rect
+            className={styles.outline}
+            x={-OUTLINE_DISTANCE}
+            y={-OUTLINE_DISTANCE}
+            width={right + OUTLINE_DISTANCE * 2}
+            height={bottom + OUTLINE_DISTANCE * 2}
+            rx={region.radius + OUTLINE_DISTANCE}
+          />
+        )}
+        {region.lines.includes("width") && (
+          <g data-line="width">
+            <path className={styles.extension} d={`M 0 ${y} V 0 M ${right} ${y} V 0`} />
+            <path
+              className={styles.line}
+              d={`M 0 ${y} H ${right} M 0 ${y - TICK} v ${TICK * 2} M ${right} ${y - TICK} v ${TICK * 2}`}
             />
-          )}
-          {region.lines.includes("width") && (
-            <g data-line="width">
-              <path className={styles.extension} d={`M 0 ${y} V 0 M ${right} ${y} V 0`} />
-              <path
-                className={styles.line}
-                d={`M 0 ${y} H ${right} M 0 ${y - TICK} v ${TICK * 2} M ${right} ${y - TICK} v ${TICK * 2}`}
-              />
-              <text className={styles.value} x={right / 2} y={y - LABEL_GAP} textAnchor="middle">
-                {label(region.width)}
-              </text>
-            </g>
-          )}
-          {region.lines.includes("height") && (
-            <g data-line="height">
-              <path className={styles.extension} d={`M ${x} 0 H ${right} M ${x} ${bottom} H ${right}`} />
-              <path
-                className={styles.line}
-                d={`M ${x} 0 V ${bottom} M ${x - TICK} 0 h ${TICK * 2} M ${x - TICK} ${bottom} h ${TICK * 2}`}
-              />
-              <text className={styles.value} x={x + LABEL_GAP} y={bottom / 2} dominantBaseline="central">
-                {label(region.height)}
-              </text>
-            </g>
-          )}
-        </g>
+            <text className={styles.value} x={right / 2} y={y - LABEL_GAP} textAnchor="middle">
+              {label(region.width)}
+            </text>
+          </g>
+        )}
+        {region.lines.includes("height") && (
+          <g data-line="height">
+            <path className={styles.extension} d={`M ${x} 0 H ${right} M ${x} ${bottom} H ${right}`} />
+            <path
+              className={styles.line}
+              d={`M ${x} 0 V ${bottom} M ${x - TICK} 0 h ${TICK * 2} M ${x - TICK} ${bottom} h ${TICK * 2}`}
+            />
+            <text className={styles.value} x={x + LABEL_GAP} y={bottom / 2} dominantBaseline="central">
+              {label(region.height)}
+            </text>
+          </g>
+        )}
       </svg>
     </>
   );
 };
 
-/** Shows a live component, enlarged, with its dimensions drawn on it and compared across variants. */
+/** Shows a live component at its actual size, with its dimensions drawn on it and compared across variants. */
 const Structure = ({ componentName, variantLabel, variants, measurements, renderVariant }: StructureProps) => {
   const [selectedVariant, setSelectedVariant] = useState(variants[0].id);
   const [selectedMeasurement, setSelectedMeasurement] = useState(measurements[0].id);
   const [layout, setLayout] = useState<Layout | null>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const frameRefs = useRef<Record<string, HTMLDivElement | null>>({});
   const componentRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const measure = useCallback(() => {
-    const stage = stageRef.current;
-    if (!stage) return;
-    const next: Layout = { scale: 1, sizes: {}, readings: {} };
+    const next: Layout = { widths: {}, readings: {} };
     variants.forEach(({ id }) => {
       const component = componentRefs.current[id];
-      // The size used for layout is not affected by the transform that enlarges the component
-      const { width, height } = getComputedStyle(component);
-      next.sizes[id] = { width: parseFloat(width), height: parseFloat(height) };
+      next.widths[id] = component.getBoundingClientRect().width;
       next.readings[id] = {};
       measurements.forEach(measurement => {
         next.readings[id][measurement.id] = readMeasurement(measurement, id, component, frameRefs.current[id]);
       });
     });
-    // All variants share one scale, so that they can be compared by eye
-    const widest = Math.max(...variants.map(({ id }) => next.sizes[id].width), 1);
-    next.scale = Math.min(Math.max((stage.clientWidth - SIDE_ROOM * 2) / widest, 1), MAX_SCALE);
     setLayout(current => (JSON.stringify(current) === JSON.stringify(next) ? current : next));
   }, [variants, measurements]);
 
@@ -129,7 +113,7 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
     const components = variants.map(({ id }) => componentRefs.current[id]);
     const resizeObserver = new ResizeObserver(measure);
     const mutationObserver = new MutationObserver(measure);
-    [stageRef.current, ...components].forEach(element => resizeObserver.observe(element));
+    components.forEach(element => resizeObserver.observe(element));
     components.forEach(component =>
       Array.from(component.children).forEach(child => {
         resizeObserver.observe(child);
@@ -142,11 +126,12 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
     };
   }, [measure, variants]);
 
-  const scale = layout?.scale ?? 1;
   // The selection may no longer exist when the definitions change
   const { id: variantId } = variants.find(({ id }) => id === selectedVariant) ?? variants[0];
   const active = measurements.find(({ id }) => id === selectedMeasurement) ?? measurements[0];
   const activeId = active.id;
+  // Columns are equally wide until their content needs more. The table then scrolls.
+  const columnWidth = `${100 / (variants.length + 1)}%`;
   const readingOf = (variant: string, measurement: string) => layout?.readings[variant]?.[measurement];
   const activeReading = readingOf(variantId, activeId);
 
@@ -184,12 +169,11 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
       </div>
 
       <div className={styles.panel}>
-        <div ref={stageRef} className={styles.stage}>
+        <div className={styles.stage}>
           {/* The table carries the same information, so the picture is hidden from assistive technology and the keyboard. */}
           <div className={styles.canvas} aria-hidden="true" {...{ inert: "" }}>
             {/* Every variant stays rendered, because the table compares values measured on all of them. */}
             {variants.map(({ id }) => {
-              const size = layout?.sizes[id];
               const reading = readingOf(id, activeId);
               return (
                 <div
@@ -198,7 +182,6 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
                     frameRefs.current[id] = element;
                   }}
                   className={cx(styles.frame, { [styles.hidden]: id !== variantId })}
-                  style={size && { width: size.width * scale, height: size.height * scale }}
                   data-variant={id}
                 >
                   <div
@@ -206,17 +189,15 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
                       componentRefs.current[id] = element;
                     }}
                     className={styles.component}
-                    style={{ transform: `scale(${scale})` }}
                   >
                     {renderVariant(id)}
                   </div>
-                  <div className={styles.annotations} style={{ transform: `scale(${scale})` }}>
+                  <div className={styles.annotations}>
                     {reading?.regions.map((region, index) => (
                       <RegionAnnotation
                         key={index}
                         region={region}
-                        scale={scale}
-                        componentWidth={size.width}
+                        componentWidth={layout.widths[id]}
                         isSpace={active.kind === "spacing"}
                         id={activeId}
                       />
@@ -243,9 +224,16 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
           </caption>
           <thead>
             <tr>
-              <th scope="col">Measurement</th>
+              <th scope="col" style={{ width: columnWidth }}>
+                Measurement
+              </th>
               {variants.map(({ id, name }) => (
-                <th key={id} scope="col" className={cx({ [styles.current]: id === variantId })}>
+                <th
+                  key={id}
+                  scope="col"
+                  className={cx({ [styles.current]: id === variantId })}
+                  style={{ width: columnWidth }}
+                >
                   {name}
                 </th>
               ))}
@@ -284,9 +272,7 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
           {problems.join(" ")}
         </div>
       )}
-      <p className={styles.hint}>
-        Select a measurement to highlight it. The preview is enlarged. Values are the component’s actual size.
-      </p>
+      <p className={styles.hint}>Select a measurement to highlight it.</p>
     </div>
   );
 };
