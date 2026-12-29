@@ -46,27 +46,39 @@ function elementBox(element: Element, component: HTMLElement): Box {
   };
 }
 
+/** Whether an element is drawn at its own size and angle. Moving it is fine, because its measured position includes that. */
+function isUndistorted(element: Element) {
+  const { transform, scale, rotate } = getComputedStyle(element);
+  const { a, b, c, d, is2D } = new DOMMatrixReadOnly(transform);
+  return is2D && a === 1 && b === 0 && c === 0 && d === 1 && scale === "none" && rotate === "none";
+}
+
 /**
  * Pseudo-elements have no box in the DOM, but the browser reports the position and size it used for one that is
  * absolutely positioned. Anything else cannot be located reliably, so it is not measured.
+ * Neither is one that a transform draws somewhere else than its layout says.
  */
-function pseudoBox(host: HTMLElement, pseudo: string, component: HTMLElement): Box | null {
+export function pseudoBox(host: HTMLElement, pseudo: string, component: HTMLElement): Box | null {
   const style = getComputedStyle(host, pseudo);
   const isLocatable =
     !["none", "normal"].includes(style.content) &&
     style.display !== "none" &&
     style.position === "absolute" &&
-    style.transform === "none" &&
-    getComputedStyle(host).position !== "static";
+    [style.transform, style.translate, style.scale, style.rotate].every(value => value === "none") &&
+    getComputedStyle(host).position !== "static" &&
+    getComputedStyle(host).display !== "inline";
   if (!isLocatable) return null;
+  for (let element: Element = host; element !== component; element = element.parentElement) {
+    if (!isUndistorted(element)) return null;
+  }
 
   const px = (property: string) => parseFloat(style.getPropertyValue(property));
   const sum = (...properties: string[]) => properties.reduce((total, property) => total + px(property), 0);
   const isBorderBox = style.boxSizing === "border-box";
   const hostBox = elementBox(host, component);
   const box = {
-    left: hostBox.left + host.clientLeft + sum("left", "margin-left"),
-    top: hostBox.top + host.clientTop + sum("top", "margin-top"),
+    left: hostBox.left + host.clientLeft + sum("left", "margin-left") - host.scrollLeft,
+    top: hostBox.top + host.clientTop + sum("top", "margin-top") - host.scrollTop,
     width: isBorderBox
       ? px("width")
       : sum("width", "padding-left", "padding-right", "border-left-width", "border-right-width"),
