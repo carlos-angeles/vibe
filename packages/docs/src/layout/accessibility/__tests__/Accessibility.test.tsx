@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { axe } from "jest-axe";
-import { Toggle } from "@vibe/core";
+import { Button, Toggle } from "@vibe/core";
 import Accessibility, { type AccessibilityReport } from "../Accessibility";
-import { attentionBoxAccessibility, tabsAccessibility, toggleAccessibility } from "./fixtures";
+import { attentionBoxAccessibility, buttonAccessibility, tabsAccessibility, toggleAccessibility } from "./fixtures";
 
 const reports = (): AccessibilityReport[] =>
   Array.from(document.querySelectorAll("script[data-accessibility-report]")).map(({ textContent }) =>
@@ -138,6 +138,36 @@ describe("with Tabs", () => {
   });
 });
 
+describe("with Button", () => {
+  it("follows the name into the loading state and back", async () => {
+    render(<Accessibility {...buttonAccessibility} />);
+    expect(property("name")).toBe("Save");
+
+    userEvent.click(button("Loading"));
+    await waitFor(() => expect(property("name")).toBe("loading"));
+    expect(property("role")).toBe("Button");
+    expect(reports()[0].observed.properties.name).toEqual({ value: "loading", from: "content" });
+    expect(reports()[0].observed.problems).toEqual([]);
+
+    userEvent.click(button("Default"));
+    await waitFor(() => expect(property("name")).toBe("Save"));
+  });
+
+  it("keeps an explicit name while loading", () => {
+    render(
+      <Accessibility
+        {...buttonAccessibility}
+        renderPreview={() => (
+          <Button loading aria-label="Save board">
+            Save
+          </Button>
+        )}
+      />
+    );
+    expect(property("name")).toBe("Save board");
+  });
+});
+
 describe("in general", () => {
   it("leaves out what does not apply", () => {
     render(<Accessibility {...attentionBoxAccessibility} />);
@@ -252,6 +282,7 @@ describe("in general", () => {
   it.each([
     ["Toggle", toggleAccessibility],
     ["Tabs", tabsAccessibility],
+    ["Button", buttonAccessibility],
     ["AttentionBox", attentionBoxAccessibility]
   ])("has no violations that axe finds with %s", async (_, props) => {
     const { container } = render(<Accessibility {...props} />);

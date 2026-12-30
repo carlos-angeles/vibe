@@ -48,6 +48,75 @@ describe("nameOf", () => {
   it("falls through references and labels that are empty", () => {
     expect(nameOf(first(`<button aria-labelledby="missing" aria-label=" ">Save</button>`)).from).toBe("content");
   });
+
+  it("separates words that an empty box is between", () => {
+    expect(nameOf(first(`<button>A<div></div>B</button>`)).name).toBe("A B");
+  });
+
+  // The names are what Chrome's accessibility tree has for the same HTML
+  describe("with titles inside the element", () => {
+    const alert = `<i role="alert" title="loading"></i>`;
+
+    it.each([
+      ["the title of a nested role", `<button><b>${alert}<i aria-hidden="true">Save</i></b></button>`, "loading"],
+      ["it in a tab", `<div role="tab">${alert}</div>`, "loading"],
+      ["it beside text, as a separate word", `<button>${alert}Save</button>`, "loading Save"],
+      ["it when the content is hidden", `<button><i role="alert" title="a"><b hidden>x</b></i></button>`, "a"],
+      ["it between text", `<button>A${alert}B<b aria-label="C"></b>D</button>`, "A loading B C D"],
+      ["an image without alt", `<button><img title="Hint"></button>`, "Hint"],
+      ["an element that can be focused", `<button><i tabindex="-1" title="Hint"></i></button>`, "Hint"]
+    ])("uses %s", (_, html, name) => expect(nameOf(first(html))).toEqual({ name, from: "content" }));
+
+    it.each([
+      ["plain element", `<button><span title="Hint"></span></button>`],
+      ["presentational element", `<button><i role="presentation" title="Hint"></i></button>`],
+      ["role that cannot have a name", `<button><i role="code" title="Hint"></i></button>`],
+      ["decorative image", `<button><img alt="" title="Hint"></button>`],
+      ["presentational image", `<button><img role="none" alt="Alt" title="Hint"></button>`],
+      ["blank title", `<button><i role="alert" title=" "></i></button>`],
+      ["aria-hidden element", `<button><i role="alert" title="Hint" aria-hidden="true"></i></button>`],
+      ["child of an aria-hidden element", `<button><b aria-hidden="true">${alert}</b></button>`],
+      ["element that is not displayed", `<button><i role="alert" title="Hint" style="display:none"></i></button>`],
+      ["invisible element", `<button><i role="alert" title="Hint" style="visibility:hidden"></i></button>`],
+      ["role that content does not name", `<div role="tabpanel">${alert}</div>`]
+    ])("does not use a %s", (_, html) => expect(nameOf(first(html)).name).toBe(""));
+
+    it.each([
+      ["aria-label", `<button aria-label="Save">${alert}</button>`, "Save"],
+      ["aria-labelledby", `<button aria-labelledby="a" aria-label="No">${alert}</button><i id="a">Save</i>`, "Save"],
+      ["content", `<button title="Own">Save</button>`, "Save"],
+      ["content", `<button title="Own">${alert}</button>`, "loading"],
+      ["title", `<button title="Own"><i title="Hint"></i></button>`, "Own"]
+    ])("prefers %s", (from, html, name) => expect(nameOf(first(html))).toEqual({ name, from }));
+
+    it.each([
+      ["text to its title", `<button><i title="Hint">Save</i></button>`, "Save"],
+      ["text to the title of a named role", `<button><i role="link" title="Hint">Save</i></button>`, "Save"],
+      ["the title of a role that content does not name", `<button><i role="alert" title="Hint">x</i></button>`, "Hint"],
+      ["a nested aria-label", `<button><i role="alert" aria-label="Save" title="Hint"></i></button>`, "Save"],
+      [
+        "a nested aria-labelledby",
+        `<button><i aria-labelledby="a" aria-label="No" title="Hint"></i></button><i id="a">Save</i>`,
+        "Save"
+      ]
+    ])("prefers %s", (_, html, name) => expect(nameOf(first(html)).name).toBe(name));
+
+    it.each([
+      [`<i id="a" title="Hint"></i>`, "Hint"],
+      [`<i id="a" title="Hint" hidden></i>`, "Hint"],
+      [`<i id="a"><b title="Hint"></b></i>`, "Hint"],
+      [`<i id="a" title="Hint">Save</i>`, "Save"],
+      [`<i id="a"><b role="alert" title="Hint">Save</b></i>`, "Save"],
+      [`<img id="a" alt="Alt">`, "Alt"]
+    ])("reads any title that aria-labelledby leads to in %s", (html, name) =>
+      expect(nameOf(first(`<button aria-labelledby="a"></button>${html}`)).name).toBe(name)
+    );
+
+    it("reads titles inside a label", () => {
+      const preview = render(`<label>${alert}<i title="Hint"></i><input type="checkbox"></label>`);
+      expect(nameOf(preview.querySelector("input"))).toEqual({ name: "loading", from: "label" });
+    });
+  });
 });
 
 describe("roleOf and stateOf", () => {
