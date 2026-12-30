@@ -57,6 +57,79 @@ const NAMED_BY_CONTENT = [
   "treeitem"
 ];
 
+/** Browsers leave the content of these out of the name of an element around them. Their own name can be part of it. */
+const NAMED_BY_AUTHOR = [
+  "alert",
+  "alertdialog",
+  "application",
+  "article",
+  "banner",
+  "blockquote",
+  "complementary",
+  "contentinfo",
+  "dialog",
+  "document",
+  "feed",
+  "figure",
+  "grid",
+  "group",
+  "img",
+  "log",
+  "main",
+  "marquee",
+  "menu",
+  "menubar",
+  "navigation",
+  "note",
+  "radiogroup",
+  "rowgroup",
+  "search",
+  "separator",
+  "status",
+  "table",
+  "tablist",
+  "tabpanel",
+  "timer",
+  "toolbar",
+  "tree",
+  "treegrid"
+];
+
+/** Roles that cannot have a name, and controls that add their value instead, which is not read here */
+const TITLE_UNUSED_ROLES = [
+  "caption",
+  "code",
+  "definition",
+  "deletion",
+  "emphasis",
+  "generic",
+  "insertion",
+  "mark",
+  "meter",
+  "none",
+  "paragraph",
+  "presentation",
+  "progressbar",
+  "scrollbar",
+  "searchbox",
+  "slider",
+  "spinbutton",
+  "strong",
+  "subscript",
+  "suggestion",
+  "superscript",
+  "term",
+  "textbox",
+  "time"
+];
+
+/** The same for elements without a `role` attribute */
+const TITLE_UNUSED_ELEMENTS = [
+  "a:not([href]), b, bdi, bdo, br, cite, code, data, dd, del, dfn, div, dt, em, i, ins, kbd, mark, p, picture, pre, q",
+  "s, samp, slot, small, span, strong, sub, summary, sup, time, u, var",
+  "audio, details, embed, input, meter, progress, select, textarea, video"
+].join(", ");
+
 const INPUT_ROLES: Record<string, string> = {
   button: "button",
   checkbox: "checkbox",
@@ -97,37 +170,74 @@ export function roleOf(element: Element): string | null {
   return null;
 }
 
-/** The text that an element contributes to a name. `exclude` is the element that is being named. */
-function textOf(node: Node, exclude: Element): string {
+/** Names from attributes are words of their own too, even beside text in the same line */
+const asWords = (text: string) => (text ? ` ${text} ` : "");
+const isPresentational = (element: Element) => ["none", "presentation"].includes(roleOf(element));
+
+/**
+ * The title of an element inside the one that is being named. Browsers only use it on elements that can have a name:
+ * the title of a plain `span` is a tooltip and no more, unless `aria-labelledby` refers to the element or one around it.
+ */
+function titleOf(element: Element, isReferenced: boolean) {
+  const isUnused = element.hasAttribute("role")
+    ? TITLE_UNUSED_ROLES.includes(roleOf(element))
+    : element.matches(TITLE_UNUSED_ELEMENTS) && !element.hasAttribute("tabindex");
+  if (isPresentational(element) || (isUnused && !isReferenced)) return "";
+  return element.getAttribute("title")?.trim() ?? "";
+}
+
+/**
+ * The text that a rendered element contributes to a name. `exclude` is the element that is being named.
+ * `isReferenced` is for what `aria-labelledby` refers to. References are not followed from there.
+ */
+function contributionOf(element: Element, exclude: Element, isReferenced: boolean): string {
+  const label = (!isReferenced && labelledBy(element)) || element.getAttribute("aria-label")?.trim();
+  if (label) return asWords(label);
+  if (element instanceof HTMLImageElement) {
+    if (isPresentational(element)) return "";
+    // An empty alt makes an image decorative, whatever its title says
+    if (element.hasAttribute("alt")) return asWords(element.alt);
+  }
+  // The content of an SVG is where its own name is
+  const isContentUnused =
+    !isReferenced && !(element instanceof SVGElement) && NAMED_BY_AUTHOR.includes(roleOf(element));
+  const content = isContentUnused ? "" : contentOf(element, exclude, isReferenced);
+  const title = content.trim() ? "" : titleOf(element, isReferenced);
+  return title ? asWords(title) : content;
+}
+
+function textOf(node: Node, exclude: Element, isReferenced = false): string {
   if (node.nodeType === Node.TEXT_NODE) return node.textContent;
   if (!(node instanceof Element) || node === exclude) return "";
   if (node.getAttribute("aria-hidden") === "true" || !isRendered(node)) return "";
-  const label = node.getAttribute("aria-label")?.trim() || (node instanceof HTMLImageElement && node.alt);
-  const text = label || contentOf(node, exclude);
+  const text = contributionOf(node, exclude, isReferenced);
   // Words in separate boxes are separate words
   return getComputedStyle(node).display === "inline" ? text : ` ${text} `;
 }
 
-const contentOf = (element: Element, exclude: Element) =>
+const contentOf = (element: Element, exclude: Element, isReferenced = false) =>
   Array.from(element.childNodes)
-    .map(node => textOf(node, exclude))
+    .map(node => textOf(node, exclude, isReferenced))
     .join("");
 
+/** What `aria-labelledby` refers to counts even when it is hidden */
+const labelledBy = (element: Element) =>
+  normalise(
+    idsIn(element, "aria-labelledby")
+      .map(id => document.getElementById(id))
+      .filter(Boolean)
+      .map(label => contributionOf(label, null, true))
+      .join(" ")
+  );
+
 /**
- * The accessible name, by the steps of https://www.w3.org/TR/accname-1.1/ that components in examples depend on. It
- * leaves out generated content and controls inside labels. A browser's accessibility tree is what settles it.
+ * The accessible name, by the steps of https://www.w3.org/TR/accname-1.1/ that components in examples depend on. Where
+ * the steps leave room, such as for the title of nested elements, it does what Chromium does. It leaves out generated
+ * content and the values of controls inside labels. A browser's accessibility tree is what settles it.
  */
 export function nameOf(element: Element): { name: string; from?: string } {
   const candidates: [from: string, name: () => string][] = [
-    [
-      "aria-labelledby",
-      () =>
-        idsIn(element, "aria-labelledby")
-          .map(id => document.getElementById(id))
-          .filter(Boolean)
-          .map(label => label.getAttribute("aria-label")?.trim() || contentOf(label, null))
-          .join(" ")
-    ],
+    ["aria-labelledby", () => labelledBy(element)],
     ["aria-label", () => element.getAttribute("aria-label") ?? ""],
     [
       "label",

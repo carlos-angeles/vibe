@@ -1,5 +1,5 @@
 import React from "react";
-import { AttentionBox, Tab, TabList, TabPanel, TabPanels, TabsContext, Toggle } from "@vibe/core";
+import { AttentionBox, Button, Tab, TabList, TabPanel, TabPanels, TabsContext, Toggle } from "@vibe/core";
 import { type AccessibilityProps } from "../Accessibility.types";
 import { OUTSIDE_EXAMPLE } from "../observe";
 
@@ -273,4 +273,29 @@ export const attentionBoxAccessibility: AccessibilityProps = {
     }
   ],
   responsibilities: [{ text: "Keep `text` short. It is inside a live region.", basis: "guidance" }]
+};
+
+/** Its name changes with a control */
+export const buttonAccessibility: AccessibilityProps = {
+  componentName: "Button",
+  title: "Loading",
+  controls: [
+    {
+      id: "loading",
+      name: "loading",
+      options: [
+        { id: "off", name: "Default" },
+        { id: "on", name: "Loading" }
+      ]
+    }
+  ],
+  renderPreview: ({ controls, id }) => (
+    <Button id={`${id}-button`} loading={controls.loading === "on"}>
+      Save
+    </Button>
+  ),
+  properties: [
+    { id: "name", name: "Accessible name", observe: { kind: "name", selector: "button" } },
+    { id: "role", name: "Role", observe: { kind: "role", selector: "button" } }
+  ]
 };
