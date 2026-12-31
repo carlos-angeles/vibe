@@ -132,13 +132,37 @@ function spaceBeside(
   };
 }
 
+/** The empty space inside an element, between its border and its content, on one side of it */
+function paddingAt(element: Element, box: Box, side: "left" | "right" | "top" | "bottom"): Region | null {
+  if (!isUndistorted(element)) return null;
+  const style = getComputedStyle(element);
+  const size = parseFloat(style.getPropertyValue(`padding-${side}`));
+  const border = parseFloat(style.getPropertyValue(`border-${side}-width`));
+  // An element in a line of text has padding that takes no room above and below it
+  if (style.display === "inline" || !Number.isFinite(size) || !Number.isFinite(border)) return null;
+
+  const isHorizontal = side === "left" || side === "right";
+  return {
+    left: side === "left" ? box.left + border : side === "right" ? right(box) - border - size : box.left,
+    top: side === "top" ? box.top + border : side === "bottom" ? bottom(box) - border - size : box.top,
+    width: isHorizontal ? size : box.width,
+    height: isHorizontal ? box.height : size,
+    radius: 0,
+    lines: [isHorizontal ? "width" : "height"]
+  };
+}
+
 function readGeometry(measurement: StructureMeasurement, component: HTMLElement): Reading | null {
   const target = findTarget(measurement.target, component);
   if (!target) return null;
   const { element, box } = target;
 
-  if (measurement.kind === "spacing") {
-    const regions = measurement.sides.map(side => spaceBeside(element, box, side, component));
+  if (measurement.kind === "spacing" || measurement.kind === "padding") {
+    const isPadding = measurement.kind === "padding";
+    if (isPadding && measurement.target.pseudo) return null;
+    const regions = measurement.sides.map(side =>
+      isPadding ? paddingAt(element, box, side) : spaceBeside(element, box, side, component)
+    );
     if (regions.length === 0 || regions.some(region => !region)) return null;
     const [first, ...others] = regions.map(region => region[region.lines[0]]);
     // One value is only true for all sides when they match
