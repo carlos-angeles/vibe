@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from
 import cx from "classnames";
 import { Title } from "vibe-storybook-components";
 import { type Reading, readMeasurement, type Region } from "./measure";
-import { type StructureProps } from "./Structure.types";
+import { type StructureProps, type StructureVariant } from "./Structure.types";
 import styles from "./Structure.module.scss";
 
 interface Layout {
@@ -18,6 +18,9 @@ const TICK = 4;
 const LABEL_GAP = 7;
 /** From the edge of an area to the middle of its 2px outline, which leaves 2px clear on every side */
 const OUTLINE_DISTANCE = 3;
+
+/** Stands for the only configuration of a component without variants. It is never named or offered as a choice. */
+const ONLY_VARIANT: StructureVariant[] = [{ id: "default", name: "Value" }];
 
 const formatValues = (values: number[]) => `${values.join(" × ")} px`;
 
@@ -85,7 +88,15 @@ const RegionAnnotation = ({ region, componentWidth, isSpace, id }: RegionAnnotat
 };
 
 /** Shows a live component at its actual size, with its dimensions drawn on it and compared across variants. */
-const Structure = ({ componentName, variantLabel, variants, measurements, renderVariant }: StructureProps) => {
+const Structure = ({
+  componentName,
+  variantLabel,
+  variants: givenVariants,
+  measurements,
+  renderVariant
+}: StructureProps) => {
+  const hasVariants = givenVariants !== undefined;
+  const variants = givenVariants ?? ONLY_VARIANT;
   const [selectedVariant, setSelectedVariant] = useState(variants[0].id);
   const [selectedMeasurement, setSelectedMeasurement] = useState(measurements[0].id);
   const [layout, setLayout] = useState<Layout | null>(null);
@@ -120,7 +131,11 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
         mutationObserver.observe(child, { attributes: true, characterData: true, childList: true, subtree: true });
       })
     );
+    // A part that moves into place ends up somewhere else than where it was first measured.
+    const settledEvents = ["animationend", "transitionend"];
+    settledEvents.forEach(type => components.forEach(element => element.addEventListener(type, measure)));
     return () => {
+      settledEvents.forEach(type => components.forEach(element => element.removeEventListener(type, measure)));
       resizeObserver.disconnect();
       mutationObserver.disconnect();
     };
@@ -140,8 +155,9 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
         variants.flatMap(({ id, name }) => {
           const reading = readingOf(id, measurement.id);
           const token = measurement.kind === "size" ? undefined : measurement.tokens?.[id];
-          if (!reading) return [`${measurement.name} could not be measured in ${name}.`];
-          if (token && !reading.token) return [`${measurement.name} in ${name} does not follow ${token}.`];
+          const where = hasVariants ? ` in ${name}` : "";
+          if (!reading) return [`${measurement.name} could not be measured${where}.`];
+          if (token && !reading.token) return [`${measurement.name}${where} does not follow ${token}.`];
           return [];
         })
       )
@@ -153,19 +169,21 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
         <Title id="structure" className={styles.title}>
           Structure
         </Title>
-        <div className={styles.variants} role="group" aria-label={`${componentName} ${variantLabel}`}>
-          {variants.map(({ id, name }) => (
-            <button
-              key={id}
-              type="button"
-              className={styles.variant}
-              aria-pressed={id === variantId}
-              onClick={() => setSelectedVariant(id)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
+        {hasVariants && (
+          <div className={styles.variants} role="group" aria-label={`${componentName} ${variantLabel}`}>
+            {variants.map(({ id, name }) => (
+              <button
+                key={id}
+                type="button"
+                className={styles.variant}
+                aria-pressed={id === variantId}
+                onClick={() => setSelectedVariant(id)}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className={styles.panel}>
@@ -198,7 +216,7 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
                         key={index}
                         region={region}
                         componentWidth={layout.widths[id]}
-                        isSpace={active.kind === "spacing"}
+                        isSpace={active.kind === "spacing" || active.kind === "padding"}
                         id={activeId}
                       />
                     ))}
@@ -220,7 +238,7 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
       <div className={styles.tableWrapper}>
         <table className={styles.table}>
           <caption className={styles.caption}>
-            {componentName} measurements by {variantLabel}
+            {componentName} measurements{hasVariants && ` by ${variantLabel}`}
           </caption>
           <thead>
             <tr>
@@ -231,7 +249,7 @@ const Structure = ({ componentName, variantLabel, variants, measurements, render
                 <th
                   key={id}
                   scope="col"
-                  className={cx({ [styles.current]: id === variantId })}
+                  className={cx({ [styles.current]: hasVariants && id === variantId })}
                   style={{ width: columnWidth }}
                 >
                   {name}
